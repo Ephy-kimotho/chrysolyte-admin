@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Banknote, EllipsisVertical, Trash2 } from "lucide-react"
+import { Banknote, Download, EllipsisVertical, Trash2 } from "lucide-react"
 
 import { DeleteWageDialog } from "@/components/projects/delete-wage-dialog"
 import { Button } from "@/components/ui/button"
@@ -12,6 +12,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useMarkWagePaid } from "@/hooks/use-mark-wage-paid"
+import { downloadWagePdf } from "@/lib/api/finance"
+import { saveBlob } from "@/lib/download"
+import { notifyError } from "@/lib/notify"
 import { canDeleteWage, canPayWage } from "@/lib/permissions"
 import type { WageRecord } from "@/lib/types/wages"
 import { useAuth } from "@/providers/auth-provider"
@@ -30,8 +33,19 @@ export function WageActions({ wage, workerName }: WageActionsProps) {
 
   const canPay = !wage.paid && canPayWage(user)
   const canDelete = canDeleteWage(user)
+  const [downloading, setDownloading] = useState(false)
 
-  if (!canPay && !canDelete) return null
+  async function downloadPayslip() {
+    setDownloading(true)
+    try {
+      const blob = await downloadWagePdf(wage.id)
+      saveBlob(blob, `payslip-${workerName.replace(/\s+/g, "-").toLowerCase()}-${wage.weekStart}.pdf`)
+    } catch (error) {
+      notifyError("Couldn't download the payslip", error)
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   // The delete dialog opens from a menu that's gone by the time it closes,
   // so send focus back to the ⋮ button instead.
@@ -56,6 +70,14 @@ export function WageActions({ wage, workerName }: WageActionsProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48 p-1.5">
+          <DropdownMenuItem
+            className="h-9 px-2"
+            disabled={downloading}
+            onSelect={downloadPayslip}
+          >
+            <Download aria-hidden="true" />
+            Download payslip
+          </DropdownMenuItem>
           {canPay && (
             <DropdownMenuItem
               className="h-9 px-2"
