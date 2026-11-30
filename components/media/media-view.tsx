@@ -34,6 +34,18 @@ import { mediaEntityTypes, mediaTags } from "@/lib/types/media"
 
 const all = "all"
 
+/** Entity type implied by a media tag, e.g. `public.hero` → `public_site`. */
+function entityForTag(tagValue: string) {
+  const prefix = tagValue.split(".")[0]
+  return prefix === "public" ? "public_site" : prefix
+}
+
+/** First tag that belongs to an entity type, used when the entity changes. */
+function firstTagForEntity(entity: string) {
+  const prefix = entity === "public_site" ? "public." : `${entity}.`
+  return mediaTags.find((item) => item.startsWith(prefix)) ?? mediaTags[0]
+}
+
 export function MediaView() {
   const [tag, setTag] = useState<string>()
   const [entityType, setEntityType] = useState<string>()
@@ -177,7 +189,7 @@ function UploadMediaDialog({
   const [file, setFile] = useState<File | null>(null)
   const [tag, setTag] = useState(defaultTag ?? "project.gallery")
   const [entityType, setEntityType] = useState(
-    defaultEntityType ?? "public_site"
+    defaultEntityType ?? entityForTag(defaultTag ?? "project.gallery")
   )
   const [entityId, setEntityId] = useState("")
   const [caption, setCaption] = useState("")
@@ -226,7 +238,13 @@ function UploadMediaDialog({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="media-tag">Tag</FieldLabel>
-                <Select value={tag} onValueChange={setTag}>
+                <Select
+                  value={tag}
+                  onValueChange={(value) => {
+                    setTag(value)
+                    setEntityType(entityForTag(value))
+                  }}
+                >
                   <SelectTrigger id="media-tag">
                     <SelectValue />
                   </SelectTrigger>
@@ -241,7 +259,15 @@ function UploadMediaDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor="media-entity">Entity type</FieldLabel>
-                <Select value={entityType} onValueChange={setEntityType}>
+                <Select
+                  value={entityType}
+                  onValueChange={(value) => {
+                    setEntityType(value)
+                    if (entityForTag(tag) !== value) {
+                      setTag(firstTagForEntity(value))
+                    }
+                  }}
+                >
                   <SelectTrigger id="media-entity">
                     <SelectValue />
                   </SelectTrigger>
