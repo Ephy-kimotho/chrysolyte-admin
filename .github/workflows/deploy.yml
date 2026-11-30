@@ -72,6 +72,11 @@ jobs:
           ENV
 
           build() {
+            # Stop the old server before replacing node_modules/.next; a
+            # running Next process can otherwise hold stale chunks and fail
+            # after npm ci swaps the install underneath it.
+            pm2 stop chrysolyte-admin >/dev/null 2>&1 || true
+            rm -rf .next
             npm ci
             npm run build
             pm2 restart chrysolyte-admin --update-env 2>/dev/null \
