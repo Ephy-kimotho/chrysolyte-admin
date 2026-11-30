@@ -36,10 +36,29 @@ export async function createLeave(values: CreateLeaveFormValues) {
   return toLeaveRequest(response.data)
 }
 
+/** Lists leave requests, optionally filtered by status or staff member. */
+export async function listLeave(filters: { status?: string; staffId?: string } = {}) {
+  const response = await axiosInstance.get<LeaveResponse[]>("/people/leave", {
+    params: {
+      status: filters.status,
+      staff_id: filters.staffId,
+    },
+  })
+  return response.data.map(toLeaveRequest)
+}
+
 /** Approves a pending leave request by its ID. */
 export async function approveLeave(leaveId: string) {
   const response = await axiosInstance.post<LeaveResponse>(
     `/people/leave/${encodeURIComponent(leaveId)}/approve`
+  )
+  return toLeaveRequest(response.data)
+}
+
+/** Rejects a pending leave request by its ID. */
+export async function rejectLeave(leaveId: string) {
+  const response = await axiosInstance.post<LeaveResponse>(
+    `/people/leave/${encodeURIComponent(leaveId)}/reject`
   )
   return toLeaveRequest(response.data)
 }
