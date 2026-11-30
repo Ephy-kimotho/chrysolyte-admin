@@ -1,4 +1,5 @@
 import { EquipmentStoreCard } from "@/components/stores/equipment-store-card"
+import { WelfareActivityCard } from "@/components/stores/welfare-activity-card"
 import { WelfareStoreCard } from "@/components/stores/welfare-store-card"
 
 export function StoresView() {
@@ -15,6 +16,8 @@ export function StoresView() {
       </div>
 
       <WelfareStoreCard />
+
+      <WelfareActivityCard />
 
       <EquipmentStoreCard />
     </div>

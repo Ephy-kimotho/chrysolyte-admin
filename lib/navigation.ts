@@ -11,21 +11,81 @@ import {
 export const CHANGE_PASSWORD_ROUTE = "/change-password"
 
 export const navItems = [
-  { title: "Dashboard", href: "/dashboard" },
-  { title: "Projects", href: "/projects" },
-  { title: "Clients", href: "/clients" },
-  { title: "Site Reports", href: "/site-reports" },
-  { title: "Construction", href: "/construction" },
-  { title: "Project Consultants", href: "/project-consultants" },
-  { title: "Design Portal", href: "/design-portal" },
-  { title: "COO Operations", href: "/coo-operations" },
-  { title: "Stores", href: "/stores" },
-  { title: "Financials", href: "/financials" },
-  { title: "Staff & KPI", href: "/staff-kpi" },
-  { title: "Board Analysis", href: "/board-analysis" },
-  { title: "Announcements", href: "/announcements" },
-  { title: "Users", href: "/users" },
-]
+  { title: "Dashboard", href: "/dashboard", permission: "dashboard:ceo" },
+  { title: "Projects", href: "/projects", permission: "projects:view" },
+  { title: "Clients", href: "/clients", permission: "clients:view" },
+  {
+    title: "Site Reports",
+    href: "/site-reports",
+    permission: "reports:view",
+  },
+  {
+    title: "Construction",
+    href: "/construction",
+    permission: "projects:view",
+  },
+  {
+    title: "Project Consultants",
+    href: "/project-consultants",
+    permission: "instructions:view",
+  },
+  {
+    title: "Design Portal",
+    href: "/design-portal",
+    permission: "design:view",
+  },
+  {
+    title: "Technical",
+    href: "/technical",
+    permission: "drawings:view",
+  },
+  {
+    title: "Procurement",
+    href: "/procurement",
+    permission: "procurement:view",
+  },
+  {
+    title: "Safety & Quality",
+    href: "/safety-quality",
+    permission: "safety:view",
+  },
+  {
+    title: "COO Operations",
+    href: "/coo-operations",
+    permission: "office:view",
+  },
+  { title: "Stores", href: "/stores", permission: "stores:view" },
+  { title: "Financials", href: "/financials", permission: "finance:view" },
+  {
+    title: "Staff & KPI",
+    href: "/staff-kpi",
+    permission: "staff:view",
+  },
+  {
+    title: "Board Analysis",
+    href: "/board-analysis",
+    permission: "dashboard:board",
+  },
+  {
+    title: "Announcements",
+    href: "/announcements",
+    permission: "announcements:view",
+  },
+  { title: "Media", href: "/media", permission: "media:view" },
+  {
+    title: "Notifications",
+    href: "/notifications",
+    permission: "notifications:view",
+  },
+  { title: "Users", href: "/users", permission: "auth:users:view" },
+  {
+    title: "Roles & Permissions",
+    href: "/roles",
+    permission: "auth:roles:manage",
+  },
+  { title: "Settings", href: "/settings", permission: "settings:view" },
+  { title: "Audit Log", href: "/audit", permission: "auth:audit:view" },
+] as const
 
 /** Where client accounts work. Everything under it is client-only. */
 export const PORTAL_ROUTE = "/portal"
@@ -58,14 +118,26 @@ export function isNavItemActive(pathname: string, href: string) {
 }
 
 /** Where a signed-in user lands after login or when a page is off limits. */
-export function getHomeRoute(user: AuthUser) {
+export function getHomeRoute(
+  user: AuthUser,
+  permissions: readonly string[] = []
+) {
   if (mustChangePassword(user)) return CHANGE_PASSWORD_ROUTE
-  return isClientUser(user) ? `${PORTAL_ROUTE}/projects` : "/dashboard"
+  if (isClientUser(user)) return `${PORTAL_ROUTE}/projects`
+  const firstAllowed = getNavItems(user, permissions)[0]
+  return firstAllowed?.href ?? "/profile"
 }
 
 /** Sidebar links the user is allowed to see. */
-export function getNavItems(user: AuthUser | null) {
-  return user && isClientUser(user) ? portalNavItems : navItems
+export function getNavItems(
+  user: AuthUser | null,
+  permissions: readonly string[] = []
+) {
+  if (user && isClientUser(user)) return portalNavItems
+  return navItems.filter(
+    (item) => !item.permission || permissions.includes("*") ||
+      permissions.includes(item.permission)
+  )
 }
 
 /**
@@ -74,9 +146,19 @@ export function getNavItems(user: AuthUser | null) {
  * account to the change-password screen, which is closed to everyone else,
  * so changing it sends the user on to their home page.
  */
-export function canAccessPage(user: AuthUser, pathname: string) {
+export function canAccessPage(
+  user: AuthUser,
+  pathname: string,
+  permissions: readonly string[] = []
+) {
   if (mustChangePassword(user)) return pathname === CHANGE_PASSWORD_ROUTE
   if (pathname === CHANGE_PASSWORD_ROUTE) return false
-  // Clients only see the portal, and staff never do.
-  return isClientUser(user) === isNavItemActive(pathname, PORTAL_ROUTE)
+  if (isClientUser(user)) return isNavItemActive(pathname, PORTAL_ROUTE)
+  if (pathname === "/profile") return true
+  const item = navItems.find((entry) =>
+    isNavItemActive(pathname, entry.href)
+  )
+  if (!item) return true
+  return !item.permission || permissions.includes("*") ||
+    permissions.includes(item.permission)
 }

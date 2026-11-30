@@ -26,9 +26,14 @@ export type StaffEmploymentType = (typeof staffEmploymentTypes)[number]
 /** KPI scores, each 0–100. */
 export type KpiScores = {
   attendance: number
+  productivity: number
   quality: number
   timeliness: number
+  reliability: number
+  safetyCompliance: number
   teamwork: number
+  initiative: number
+  clientConduct: number
 }
 
 /** Staff with no activity for more than this many days count as inactive. */

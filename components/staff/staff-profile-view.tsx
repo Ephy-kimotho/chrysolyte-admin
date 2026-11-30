@@ -12,6 +12,7 @@ import { DeleteStaffPhotoDialog } from "@/components/staff/delete-staff-photo-di
 import { DeleteStaffSkillDialog } from "@/components/staff/delete-staff-skill-dialog"
 import { StaffActions } from "@/components/staff/staff-actions"
 import { StaffHealthBadge } from "@/components/staff/staff-health-badge"
+import { StaffKpiHistory } from "@/components/staff/staff-kpi-history"
 import { UploadStaffPhotoDialog } from "@/components/staff/upload-staff-photo-dialog"
 import { tableCellClassName, tableHeadClassName } from "@/components/table-card"
 import { UserAvatar } from "@/components/user-avatar"
@@ -24,7 +25,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
@@ -49,7 +49,6 @@ import {
   inactiveAfterDays,
   type EmergencyContact,
   type StaffAssignment,
-  type StaffMember,
   type StaffSkill,
 } from "@/lib/types/staff"
 
@@ -118,62 +117,6 @@ function DetailList({
         </div>
       ))}
     </dl>
-  )
-}
-
-function KpiPerformance({ member }: { member: StaffMember }) {
-  const { kpi, kpiEfficiency } = member
-
-  if (!kpi || kpiEfficiency === null) {
-    return (
-      <Section title="KPI performance">
-        <p className="text-sm text-muted-foreground">
-          Not rated yet. Scores appear here after {member.fullName}&apos;s first
-          review.
-        </p>
-      </Section>
-    )
-  }
-
-  const scores = [
-    { label: "Attendance", value: kpi.attendance },
-    { label: "Quality", value: kpi.quality },
-    { label: "Timeliness", value: kpi.timeliness },
-    { label: "Teamwork", value: kpi.teamwork },
-  ]
-
-  return (
-    <Section
-      title="KPI performance"
-      description="Efficiency is the average of the four scores."
-    >
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        <div className="flex shrink-0 flex-col gap-1 sm:w-36">
-          <p className="font-heading text-4xl font-bold text-heading tabular-nums">
-            {kpiEfficiency}%
-          </p>
-          <p className="text-sm text-muted-foreground">KPI efficiency</p>
-        </div>
-
-        <ul className="grid flex-1 grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          {scores.map((score) => (
-            <li key={score.label} className="flex flex-col gap-2">
-              <div className="flex items-baseline justify-between gap-2 text-sm">
-                <span>{score.label}</span>
-                <span className="font-semibold tabular-nums">
-                  {score.value}
-                </span>
-              </div>
-              <Progress
-                value={score.value}
-                aria-label={`${score.label} score`}
-                className="h-1.5 [&>[data-slot=progress-indicator]]:bg-chart-1"
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Section>
   )
 }
 
@@ -585,7 +528,7 @@ export function StaffProfileView({ staffId }: StaffProfileViewProps) {
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
-          <KpiPerformance member={member} />
+          <StaffKpiHistory staffId={member.id} staffName={member.fullName} />
 
           <StaffSkills
             staffId={member.id}

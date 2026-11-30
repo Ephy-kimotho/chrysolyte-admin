@@ -1,4 +1,10 @@
 import { axiosInstance } from "@/lib/axios"
+import type {
+  CreateKpiFormValues,
+  CreateKpiPayload,
+  KpiScore,
+  KpiScoreResponse,
+} from "@/lib/types/people"
 import {
   emergencyContactRelationships,
   staffDivisions,
@@ -211,6 +217,59 @@ export async function deleteStaffSkill(skillId: string) {
 
 export async function deleteEmergencyContact(contactId: string) {
   await axiosInstance.delete(`/people/emergency-contacts/${contactId}`)
+}
+
+function toKpiScore(score: KpiScoreResponse): KpiScore {
+  return {
+    id: score.kpi_id,
+    staffId: score.staff_id,
+    period: score.period,
+    attendanceScore: score.attendance_score,
+    productivity: score.productivity,
+    quality: score.quality,
+    timeliness: score.timeliness,
+    reliability: score.reliability,
+    safetyCompliance: score.safety_compliance,
+    teamwork: score.teamwork,
+    initiative: score.initiative,
+    clientConduct: score.client_conduct,
+    compositeScore: score.composite_score,
+    notes: score.notes,
+    recordedBy: score.recorded_by,
+    createdAt: score.created_at,
+  }
+}
+
+/** A staff member's KPI reviews, newest period first. */
+export async function listStaffKpi(staffId: string): Promise<KpiScore[]> {
+  const response = await axiosInstance.get<KpiScoreResponse[]>(
+    `/people/staff/${staffId}/kpi`
+  )
+  return response.data.map(toKpiScore)
+}
+
+/** Records a KPI review. The same staff and period updates the existing review. */
+export async function createKpi(staffId: string, values: CreateKpiFormValues) {
+  const payload: CreateKpiPayload = {
+    staff_id: staffId,
+    period: values.period,
+    attendance_score: values.attendanceScore,
+    productivity: values.productivity,
+    quality: values.quality,
+    timeliness: values.timeliness,
+    reliability: values.reliability,
+    safety_compliance: values.safetyCompliance,
+    teamwork: values.teamwork,
+    initiative: values.initiative,
+    client_conduct: values.clientConduct,
+    notes: values.notes,
+  }
+
+  const response = await axiosInstance.post<KpiScoreResponse>(
+    "/people/kpi",
+    payload
+  )
+  return toKpiScore(response.data)
 }
 
 /** Staff headcounts for the Staff & KPI page. */

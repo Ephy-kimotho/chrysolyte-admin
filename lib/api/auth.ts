@@ -50,6 +50,14 @@ export async function fetchMe() {
   return response.data
 }
 
+export async function fetchMyPermissions() {
+  const response = await axiosInstance.get<{
+    permissions: string[]
+    roles: { name: string; label?: string; description?: string }[]
+  }>("/auth/permissions/me")
+  return response.data
+}
+
 export async function logout() {
   await axiosInstance.post("/auth/logout")
 }

@@ -95,3 +95,9 @@ export async function unlockUser(userId: string) {
 export async function deleteUser(userId: string) {
   await axiosInstance.delete(`/auth/users/${userId}`)
 }
+
+export async function resetUserPassword(userId: string, newPassword: string) {
+  await axiosInstance.post(`/auth/users/${userId}/reset-password`, {
+    new_password: newPassword,
+  })
+}

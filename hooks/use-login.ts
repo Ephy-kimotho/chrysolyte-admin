@@ -18,7 +18,7 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: ({ data }: LoginOptions) => login(data),
-    onSuccess: (user) => {
+    onSuccess: ({ user, permissions }) => {
       // A temporary password sends the user to change it before anything else.
       notifySuccess(
         "Signed in",
@@ -26,7 +26,7 @@ export function useLogin() {
           ? "Choose a new password to replace your temporary one."
           : `Welcome back, ${getDisplayName(user)}.`
       )
-      router.replace(getHomeRoute(user))
+      router.replace(getHomeRoute(user, permissions))
     },
     onError: (error) => notifyError("Couldn't sign you in", error),
   })

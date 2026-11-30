@@ -21,9 +21,9 @@ export function useVerifyLoginOtp() {
   return useMutation({
     mutationFn: ({ data }: VerifyLoginOtpOptions) =>
       loginWithOtp(data.identifier, data.code),
-    onSuccess: (user) => {
+    onSuccess: ({ user, permissions }) => {
       notifySuccess("Signed in", `Welcome back, ${getDisplayName(user)}.`)
-      router.replace(getHomeRoute(user))
+      router.replace(getHomeRoute(user, permissions))
     },
     onError: (error) => notifyError("Couldn't verify your code", error),
   })

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react"
 import {
   EllipsisVertical,
+  KeyRound,
   LockOpen,
   Trash2,
   UserCheck,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react"
 
 import { ConfirmUserActionDialog } from "@/components/users/confirm-user-action-dialog"
+import { ResetPasswordDialog } from "@/components/users/reset-password-dialog"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -27,7 +29,7 @@ import { isClientUser } from "@/lib/types/auth"
 import type { User } from "@/lib/types/users"
 import { useAuth } from "@/providers/auth-provider"
 
-type OpenDialog = "disable" | "unlock" | "delete" | null
+type OpenDialog = "disable" | "unlock" | "delete" | "reset" | null
 
 /** The ⋮ menu for a user, with the confirmations its actions need. */
 export function UserActions({ user }: { user: User }) {
@@ -115,6 +117,15 @@ export function UserActions({ user }: { user: User }) {
             </DropdownMenuItem>
           )}
           {!isSelf && (
+            <DropdownMenuItem
+              className="h-9 px-2"
+              onSelect={() => open("reset")}
+            >
+              <KeyRound aria-hidden="true" />
+              Reset password
+            </DropdownMenuItem>
+          )}
+          {!isSelf && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -178,6 +189,13 @@ export function UserActions({ user }: { user: User }) {
         error={deleteUser.error}
         errorFallback="We couldn't delete this user. Try again."
         onConfirm={() => deleteUser.mutate(options, { onSuccess: closeDialog })}
+      />
+
+      <ResetPasswordDialog
+        userId={user.id}
+        name={user.fullName}
+        open={openDialog === "reset"}
+        onOpenChange={(isOpen) => !isOpen && closeDialog()}
       />
     </>
   )

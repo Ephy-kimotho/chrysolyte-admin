@@ -42,9 +42,19 @@ interface AuthContextValue {
   isLoggedIn: boolean
   /** Signed in as a client account, which only sees its projects. */
   isClient: boolean
-  login: (values: LoginFormValues) => Promise<AuthUser>
+  /** Effective backend permission slugs, e.g. `finance:invoices:manage`. */
+  permissions: string[]
+  /** True for `*` or a matching permission slug. */
+  hasPermission: (permission: string) => boolean
+  login: (values: LoginFormValues) => Promise<{
+    user: AuthUser
+    permissions: string[]
+  }>
   /** Signs in with an emailed one-time code instead of a password. */
-  loginWithOtp: (identifier: string, code: string) => Promise<AuthUser>
+  loginWithOtp: (identifier: string, code: string) => Promise<{
+    user: AuthUser
+    permissions: string[]
+  }>
   logout: () => Promise<void>
   /** Re-fetches `/auth/me` and updates `user` (e.g. after a password change). */
   refreshUser: () => Promise<AuthUser>
@@ -101,6 +111,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const router = useRouter()
   const pathname = usePathname()
   const [user, setUser] = useState<AuthUser | null>(null)
+  const [permissions, setPermissions] = useState<string[]>([])
   const [status, setStatus] = useState<AuthStatus>("loading")
   const bootstrapped = useRef(false)
 
@@ -115,6 +126,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const endSession = useCallback(() => {
     clearAccessToken()
     setUser(null)
+    setPermissions([])
     setStatus("unauthenticated")
   }, [])
 
@@ -129,11 +141,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async function bootstrap() {
       try {
         await refreshAccessToken()
-        const profile = await authApi.fetchMe()
+        const [profile, access] = await Promise.all([
+          authApi.fetchMe(),
+          authApi.fetchMyPermissions(),
+        ])
         setUser(profile)
+        setPermissions(access.permissions)
         setStatus("authenticated")
         if (startPath === "/" || isPublicRoute(startPath)) {
-          router.replace(getHomeRoute(profile))
+          router.replace(getHomeRoute(profile, access.permissions))
         }
       } catch {
         endSession()
@@ -156,10 +172,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   // Both sign-in methods store the token first, then load the profile.
   const startSession = useCallback(async () => {
-    const profile = await authApi.fetchMe()
+    const [profile, access] = await Promise.all([
+      authApi.fetchMe(),
+      authApi.fetchMyPermissions(),
+    ])
     setUser(profile)
+    setPermissions(access.permissions)
     setStatus("authenticated")
-    return profile
+    return { user: profile, permissions: access.permissions }
   }, [])
 
   const login = useCallback(
@@ -179,8 +199,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   )
 
   const refreshUser = useCallback(async () => {
-    const profile = await authApi.fetchMe()
+    const [profile, access] = await Promise.all([
+      authApi.fetchMe(),
+      authApi.fetchMyPermissions(),
+    ])
     setUser(profile)
+    setPermissions(access.permissions)
     return profile
   }, [])
 
@@ -198,11 +222,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     user !== null &&
     isAppRoute(pathname) &&
     !isPublicRoute(pathname) &&
-    !canAccessPage(user, pathname)
+    !canAccessPage(user, pathname, permissions)
 
   useEffect(() => {
-    if (isOffLimits && user) router.replace(getHomeRoute(user))
-  }, [isOffLimits, user, router])
+    if (isOffLimits && user) {
+      router.replace(getHomeRoute(user, permissions))
+    }
+  }, [isOffLimits, user, permissions, router])
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -211,12 +237,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
       status,
       isLoggedIn: status === "authenticated" && user !== null,
       isClient: user !== null && isClientUser(user),
+      permissions,
+      hasPermission: (permission: string) =>
+        permissions.includes("*") || permissions.includes(permission),
       login,
       loginWithOtp,
       logout,
       refreshUser,
     }),
-    [user, accessToken, status, login, loginWithOtp, logout, refreshUser]
+    [user, accessToken, status, permissions, login, loginWithOtp, logout, refreshUser]
   )
 
   return (

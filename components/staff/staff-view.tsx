@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Search } from "lucide-react"
 
 import { AddStaffDialog } from "@/components/staff/add-staff-dialog"
+import { LeaveCard } from "@/components/staff/leave-card"
 import { StaffActions } from "@/components/staff/staff-actions"
 import { StaffActivity } from "@/components/staff/staff-activity"
 import { StaffKpiSummary } from "@/components/staff/staff-kpi-summary"
@@ -105,10 +106,17 @@ export function StaffView() {
             breakdown.
           </p>
         </div>
-        <AddStaffDialog />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" className="h-10 rounded-full px-4">
+            <Link href="/staff-kpi/attendance">Project attendance</Link>
+          </Button>
+          <AddStaffDialog />
+        </div>
       </div>
 
       <StaffStats />
+
+      <LeaveCard />
 
       <div className="relative w-full sm:max-w-sm">
         <Search

@@ -3,12 +3,14 @@
 import Link from "next/link"
 import { Building2, ChevronLeft } from "lucide-react"
 
+import { ProjectAttendanceTab } from "@/components/projects/project-attendance-tab"
 import { ProjectInstructionsTable } from "@/components/projects/project-instructions-table"
 import { ProjectSiteStaffTab } from "@/components/projects/project-site-staff-tab"
 import { ProjectStoreTab } from "@/components/projects/project-store-tab"
 import { ProjectProgrammeTab } from "@/components/projects/programme/project-programme-tab"
 import { ProjectPhotosCard } from "@/components/projects/project-photos-card"
 import { ProjectProfileCard } from "@/components/projects/project-profile-card"
+import { SiteReportsRegister } from "@/components/site-reports/site-reports-register"
 import { StatCard } from "@/components/dashboard/stat-card"
 import { LoadError } from "@/components/load-error"
 import { Button } from "@/components/ui/button"
@@ -25,7 +27,9 @@ const sections = [
   { value: "overview", label: "Overview" },
   { value: "milestones", label: "Milestones & programme" },
   { value: "site-staff", label: "Site staff & wages" },
+  { value: "attendance", label: "Attendance" },
   { value: "instructions", label: "Instructions" },
+  { value: "site-reports", label: "Site reports" },
   { value: "store", label: "Project store" },
 ] as const
 
@@ -175,8 +179,20 @@ function ProjectDetails({ projectId }: ProjectDetailsViewProps) {
           <ProjectSiteStaffTab projectId={project.id} />
         </TabsContent>
 
+        <TabsContent value="attendance">
+          <ProjectAttendanceTab projectId={project.id} />
+        </TabsContent>
+
         <TabsContent value="instructions">
           <ProjectInstructionsTable projectId={project.id} />
+        </TabsContent>
+
+        <TabsContent value="site-reports">
+          <SiteReportsRegister
+            projectId={project.id}
+            titleId="project-site-reports-heading"
+            title="Project site reports"
+          />
         </TabsContent>
 
         <TabsContent value="store">

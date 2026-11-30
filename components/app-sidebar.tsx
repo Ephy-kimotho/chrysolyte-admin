@@ -41,8 +41,8 @@ export function AppSidebar() {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
   const logoutMutation = useLogout()
-  const { user } = useAuth()
-  const items = getNavItems(user)
+  const { user, permissions } = useAuth()
+  const items = getNavItems(user, permissions)
 
   // Shares the announcements page's cache, so publishing or removing one
   // updates the count. Skipped for users without the Announcements link.
@@ -62,7 +62,11 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="gap-4 p-4">
         <Link
-          href={user ? getHomeRoute(user) : "/dashboard"}
+          href={
+            user
+              ? getHomeRoute(user, permissions)
+              : "/dashboard"
+          }
           onClick={closeMobileSidebar}
           className="w-fit rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
