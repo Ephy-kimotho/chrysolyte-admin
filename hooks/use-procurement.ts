@@ -222,6 +222,7 @@ export function useUpdateProcurementRequest() {
 
 interface RequestDecisionOptions {
   request: Pick<ProcurementRequest, "id" | "item">
+  reason?: string
 }
 
 /** Submits a Draft for approval. */
@@ -247,8 +248,8 @@ export function useApproveProcurementRequest() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ request }: RequestDecisionOptions) =>
-      procurementApi.approveProcurementRequest(request.id),
+    mutationFn: ({ request, reason }: RequestDecisionOptions) =>
+      procurementApi.approveProcurementRequest(request.id, reason),
     onSuccess: (request) => {
       notifySuccess(
         "Request approved",
@@ -265,8 +266,8 @@ export function useRejectProcurementRequest() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ request }: RequestDecisionOptions) =>
-      procurementApi.rejectProcurementRequest(request.id),
+    mutationFn: ({ request, reason }: RequestDecisionOptions) =>
+      procurementApi.rejectProcurementRequest(request.id, reason),
     onSuccess: (request) => {
       notifySuccess("Request rejected", `${request.item} was sent back.`)
       return queryClient.invalidateQueries({ queryKey: requestsPrefix })

@@ -11,10 +11,13 @@ import {
   X,
 } from "lucide-react"
 
+import { ConfirmDialog } from "@/components/confirm-dialog"
 import { DeleteRequestDialog } from "@/components/procurement/delete-request-dialog"
 import { RequestDetailDialog } from "@/components/procurement/request-detail-dialog"
 import { UpdateRequestDialog } from "@/components/procurement/update-request-dialog"
 import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/textarea"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +37,8 @@ type OpenDialog = "detail" | "edit" | "delete" | null
 /** The ⋮ menu for a request, with its workflow actions and dialogs. */
 export function RequestActions({ request }: { request: ProcurementRequest }) {
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null)
+  const [decision, setDecision] = useState<"approve" | "reject" | null>(null)
+  const [reason, setReason] = useState("")
   const triggerRef = useRef<HTMLButtonElement>(null)
   const submitRequest = useSubmitProcurementRequest()
   const approveRequest = useApproveProcurementRequest()
@@ -88,7 +93,10 @@ export function RequestActions({ request }: { request: ProcurementRequest }) {
               <DropdownMenuItem
                 className="h-9 px-2"
                 disabled={isDeciding}
-                onSelect={() => approveRequest.mutate({ request })}
+                onSelect={() => {
+                  setReason("")
+                  setDecision("approve")
+                }}
               >
                 <Check aria-hidden="true" />
                 Approve request
@@ -96,7 +104,10 @@ export function RequestActions({ request }: { request: ProcurementRequest }) {
               <DropdownMenuItem
                 className="h-9 px-2"
                 disabled={isDeciding}
-                onSelect={() => rejectRequest.mutate({ request })}
+                onSelect={() => {
+                  setReason("")
+                  setDecision("reject")
+                }}
               >
                 <X aria-hidden="true" />
                 Reject request
@@ -142,6 +153,101 @@ export function RequestActions({ request }: { request: ProcurementRequest }) {
         onOpenChange={(open) => setOpenDialog(open ? "delete" : null)}
         onCloseAutoFocus={focusTrigger}
       />
+      <RequestDecisionDialog
+        request={request}
+        decision={decision}
+        reason={reason}
+        onReasonChange={setReason}
+        isPending={
+          decision === "approve"
+            ? approveRequest.isPending
+            : rejectRequest.isPending
+        }
+        error={
+          decision === "approve" ? approveRequest.error : rejectRequest.error
+        }
+        onOpenChange={(open) => {
+          if (!open && !isDeciding) {
+            setDecision(null)
+            setReason("")
+          }
+        }}
+        onConfirm={() => {
+          if (!decision) return
+          const options = { request, reason: reason.trim() || undefined }
+          const mutation =
+            decision === "approve" ? approveRequest : rejectRequest
+          mutation.mutate(options, {
+            onSuccess: () => {
+              setDecision(null)
+              setReason("")
+            },
+          })
+        }}
+      />
     </>
+  )
+}
+
+function RequestDecisionDialog({
+  request,
+  decision,
+  reason,
+  onReasonChange,
+  isPending,
+  error,
+  onOpenChange,
+  onConfirm,
+}: {
+  request: ProcurementRequest
+  decision: "approve" | "reject" | null
+  reason: string
+  onReasonChange: (value: string) => void
+  isPending: boolean
+  error: unknown
+  onOpenChange: (open: boolean) => void
+  onConfirm: () => void
+}) {
+  const approving = decision === "approve"
+  return (
+    <ConfirmDialog
+      open={decision !== null}
+      onOpenChange={onOpenChange}
+      title={approving ? "Approve this request?" : "Reject this request?"}
+      description={
+        approving
+          ? `${request.item} will be available for quoting and ordering. Add an optional note for the requester.`
+          : `${request.item} will be sent back to the requester. Add an optional reason so they know what to change.`
+      }
+      confirmLabel={approving ? "Approve request" : "Reject request"}
+      pendingLabel={approving ? "Approving…" : "Rejecting…"}
+      isPending={isPending}
+      error={error}
+      errorFallback={
+        approving
+          ? "Couldn't approve the request."
+          : "Couldn't reject the request."
+      }
+      destructive={!approving}
+      onConfirm={onConfirm}
+    >
+      <Field>
+        <FieldLabel htmlFor="procurement-decision-reason">
+          {approving ? "Note (optional)" : "Reason (optional)"}
+        </FieldLabel>
+        <Textarea
+          id="procurement-decision-reason"
+          rows={3}
+          value={reason}
+          onChange={(event) => onReasonChange(event.target.value)}
+          placeholder={
+            approving
+              ? "e.g. Approved against the Q4 materials budget."
+              : "e.g. Quantity exceeds the approved BOQ; revise and resubmit."
+          }
+          disabled={isPending}
+        />
+      </Field>
+    </ConfirmDialog>
   )
 }

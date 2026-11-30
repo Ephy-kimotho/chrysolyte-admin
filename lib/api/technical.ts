@@ -57,7 +57,13 @@ function toKnown(known: readonly string[], value: string) {
   return known.find((item) => item.toLowerCase() === lower) ?? value
 }
 
-/** Trimmed text, or undefined so the API omits an empty optional field. */
+/** Trimmed text, or null so a PATCH can clear an optional field. */
+function nullableText(value: string) {
+  const trimmed = value.trim()
+  return trimmed ? trimmed : null
+}
+
+/** Trimmed text for fields a create or filter may omit entirely. */
 function optionalText(value: string) {
   const trimmed = value.trim()
   return trimmed ? trimmed : undefined
@@ -137,13 +143,9 @@ function drawingFields(values: DrawingFormValues) {
     title: values.title.trim(),
     discipline: values.discipline,
     status: values.status,
-    ...(optionalText(values.scale) && { scale: values.scale.trim() }),
-    ...(optionalText(values.sheetSize) && {
-      sheet_size: values.sheetSize.trim(),
-    }),
-    ...(optionalText(values.currentRevision) && {
-      current_revision: values.currentRevision.trim(),
-    }),
+    scale: nullableText(values.scale),
+    sheet_size: nullableText(values.sheetSize),
+    current_revision: nullableText(values.currentRevision),
   }
 }
 
@@ -206,12 +208,8 @@ export async function createRevision(
   const payload: CreateRevisionPayload = {
     revision_code: values.revisionCode.trim(),
     purpose: values.purpose,
-    ...(optionalText(values.description) && {
-      description: values.description.trim(),
-    }),
-    ...(optionalText(values.fileUrl) && {
-      file_url: values.fileUrl.trim(),
-    }),
+    description: nullableText(values.description),
+    file_url: nullableText(values.fileUrl),
   }
 
   const response = await axiosInstance.post<RevisionResponse>(
@@ -258,8 +256,8 @@ export async function updateRfi(
 ) {
   const payload: UpdateRfiPayload = {
     question: values.question.trim(),
-    ...(values.directedTo && { directed_to: values.directedTo }),
-    ...(values.drawingId && { drawing_id: values.drawingId }),
+    directed_to: values.directedTo || null,
+    drawing_id: values.drawingId || null,
   }
 
   const response = await axiosInstance.patch<RfiResponse>(
@@ -301,12 +299,10 @@ function variationFields(values: VariationFormValues) {
   return {
     description: values.description.trim(),
     status: values.status,
-    ...(values.instructedBy && { instructed_by: values.instructedBy }),
-    ...(optionalText(values.instructionDate) && {
-      instruction_date: values.instructionDate,
-    }),
-    ...(cost && { cost_implication: Number(cost) }),
-    ...(programme && { programme_implication: Number(programme) }),
+    instructed_by: values.instructedBy || null,
+    instruction_date: nullableText(values.instructionDate),
+    cost_implication: cost ? Number(cost) : null,
+    programme_implication: programme ? Number(programme) : null,
   }
 }
 

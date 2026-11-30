@@ -44,7 +44,18 @@ function matchKnown(options: readonly string[], value: string) {
   return options.find((option) => option.toLowerCase() === lower) ?? value
 }
 
+function daysSince(date: string | null | undefined) {
+  if (!date) return null
+  const [year, month, day] = date.slice(0, 10).split("-").map(Number)
+  if (!year || !month || !day) return null
+  const then = Date.UTC(year, month - 1, day)
+  const now = new Date()
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.max(0, Math.round((today - then) / 86_400_000))
+}
+
 function toStaffMember(member: StaffMemberResponse): StaffMember {
+  const lastActiveOn = member.last_active_on ?? null
   return {
     id: member.staff_id,
     idNo: member.id_no,
@@ -61,13 +72,13 @@ function toStaffMember(member: StaffMemberResponse): StaffMember {
     returnToWork: member.return_to_work,
     isActive: member.is_active,
     createdAt: member.created_at,
-    // Not returned by the staff API yet. KPI reviews are fetched separately
-    // on the profile with `listStaffKpi`.
+    // Assignment and the full KPI history are fetched separately; the list
+    // response carries the latest efficiency and activity date.
     projectId: null,
     kpi: null,
-    kpiEfficiency: null,
-    lastActiveOn: null,
-    daysSinceActive: null,
+    kpiEfficiency: member.kpi_efficiency ?? null,
+    lastActiveOn,
+    daysSinceActive: daysSince(lastActiveOn),
   }
 }
 
@@ -325,7 +336,7 @@ export async function updateStaffMember(
     start_date: values.startDate,
     daily_rate: values.dailyRate,
     health_status: values.health,
-    ...(values.health !== "Fit" && { return_to_work: values.returnToWork }),
+    return_to_work: values.health !== "Fit" ? values.returnToWork : null,
     is_active: values.isActive,
   }
 

@@ -148,6 +148,7 @@ function toRequest(row: ProcurementRequestResponse): ProcurementRequest {
     status: row.status,
     approvedBy: row.approved_by || null,
     approvedAt: row.approved_at ? toIsoDateTime(row.approved_at) : null,
+    decisionReason: row.decision_reason || null,
     createdAt: toIsoDateTime(row.created_at),
     updatedAt: toIsoDateTime(row.updated_at),
   }
@@ -217,17 +218,27 @@ export async function submitProcurementRequest(requestId: string) {
 }
 
 /** PendingApproval → Approved. */
-export async function approveProcurementRequest(requestId: string) {
+export async function approveProcurementRequest(
+  requestId: string,
+  reason?: string
+) {
   const response = await axiosInstance.post<ProcurementRequestResponse>(
-    `/projects/procurement/${encodeURIComponent(requestId)}/approve`
+    `/projects/procurement/${encodeURIComponent(requestId)}/approve`,
+    null,
+    { params: { reason } }
   )
   return toRequest(response.data)
 }
 
 /** PendingApproval → Rejected. */
-export async function rejectProcurementRequest(requestId: string) {
+export async function rejectProcurementRequest(
+  requestId: string,
+  reason?: string
+) {
   const response = await axiosInstance.post<ProcurementRequestResponse>(
-    `/projects/procurement/${encodeURIComponent(requestId)}/reject`
+    `/projects/procurement/${encodeURIComponent(requestId)}/reject`,
+    null,
+    { params: { reason } }
   )
   return toRequest(response.data)
 }
@@ -296,13 +307,11 @@ export async function updateQuotation(
 ) {
   const payload: QuotationPayload = {
     amount: values.amount,
-    notes: values.notes,
-    document_url: values.documentUrl,
-    ...(values.supplierId ? { supplier_id: values.supplierId } : {}),
-    ...(values.leadTimeDays !== null
-      ? { lead_time_days: values.leadTimeDays }
-      : {}),
-    ...(values.validUntil ? { valid_until: values.validUntil } : {}),
+    notes: values.notes || null,
+    document_url: values.documentUrl || null,
+    supplier_id: values.supplierId || null,
+    lead_time_days: values.leadTimeDays,
+    valid_until: values.validUntil || null,
   }
   const response = await axiosInstance.patch<QuotationResponse>(
     `/projects/quotations/${encodeURIComponent(quotationId)}`,
@@ -390,11 +399,9 @@ export async function updatePurchaseOrder(
   const payload: PurchaseOrderUpdatePayload = {
     items: values.items,
     total_amount: values.totalAmount,
-    ...(values.supplierId ? { supplier_id: values.supplierId } : {}),
-    ...(values.status ? { status: values.status as PurchaseOrderStatus } : {}),
-    ...(values.expectedDelivery
-      ? { expected_delivery: values.expectedDelivery }
-      : {}),
+    supplier_id: values.supplierId || null,
+    status: values.status as PurchaseOrderStatus,
+    expected_delivery: values.expectedDelivery || null,
   }
   const response = await axiosInstance.patch<PurchaseOrderResponse>(
     `/projects/purchase-orders/${encodeURIComponent(purchaseOrderId)}`,

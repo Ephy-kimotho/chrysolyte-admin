@@ -63,10 +63,7 @@ type EditSiteReportDialogProps = {
   onCloseAutoFocus?: (event: Event) => void
 }
 
-/**
- * Edits a draft. The API has no update route, so saving files a corrected
- * copy and removes the original draft, keeping the photos attached to it.
- */
+/** Edits a draft in place; attached photos stay on the same report. */
 export function EditSiteReportDialog({
   report,
   open,
@@ -108,8 +105,8 @@ export function EditSiteReportDialog({
             Edit the site report
           </DialogTitle>
           <DialogDescription className="leading-relaxed">
-            Saving replaces this draft with the corrected copy. Photos already
-            attached are kept.
+            Saving updates this draft in place. Photos already attached stay on
+            the report.
           </DialogDescription>
         </DialogHeader>
 

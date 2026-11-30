@@ -61,7 +61,13 @@ function toKnown(known: readonly string[], value: string) {
   return known.find((item) => item.toLowerCase() === lower) ?? value
 }
 
-/** Trimmed text, or undefined so the API omits an empty optional field. */
+/** Trimmed text, or null so a PATCH can clear an optional field. */
+function nullableText(value: string) {
+  const trimmed = value.trim()
+  return trimmed ? trimmed : null
+}
+
+/** Trimmed text for filters and close-actions where an empty value is omitted. */
 function optionalText(value: string) {
   const trimmed = value.trim()
   return trimmed ? trimmed : undefined
@@ -163,9 +169,7 @@ function toolboxTalkPayload(
     talk_date: values.talkDate,
     topic: values.topic.trim(),
     attendee_ids: values.attendeeIds,
-    ...(optionalText(values.signOffUrl) && {
-      sign_off_url: values.signOffUrl.trim(),
-    }),
+    sign_off_url: nullableText(values.signOffUrl),
   }
 }
 
@@ -213,12 +217,8 @@ export async function createPpe(
     staff_id: values.staffId,
     item: values.item.trim(),
     qty_issued: values.qtyIssued,
-    ...(optionalText(values.issuedDate) && {
-      issued_date: values.issuedDate,
-    }),
-    ...(optionalText(values.condition) && {
-      condition: values.condition.trim(),
-    }),
+    issued_date: values.issuedDate || null,
+    condition: nullableText(values.condition),
   }
 
   const response = await axiosInstance.post<PpeIssuanceResponse>(
@@ -235,12 +235,8 @@ export async function updatePpe(
   const payload: UpdatePpePayload = {
     item: values.item.trim(),
     qty_issued: values.qtyIssued,
-    ...(optionalText(values.issuedDate) && {
-      issued_date: values.issuedDate,
-    }),
-    ...(optionalText(values.condition) && {
-      condition: values.condition.trim(),
-    }),
+    issued_date: values.issuedDate || null,
+    condition: nullableText(values.condition),
   }
 
   const response = await axiosInstance.patch<PpeIssuanceResponse>(
@@ -279,12 +275,8 @@ function incidentPayload(values: IncidentFormValues): IncidentPayload {
     type: values.type,
     description: values.description.trim(),
     severity: values.severity,
-    ...(values.injuredPartyId && {
-      injured_party_id: values.injuredPartyId,
-    }),
-    ...(optionalText(values.actionTaken) && {
-      action_taken: values.actionTaken.trim(),
-    }),
+    injured_party_id: values.injuredPartyId || null,
+    action_taken: nullableText(values.actionTaken),
   }
 }
 
@@ -338,18 +330,10 @@ function ncrPayload(values: NcrFormValues): NcrPayload {
   return {
     description: values.description.trim(),
     status: values.status,
-    ...(optionalText(values.ncrNumber) && {
-      ncr_number: values.ncrNumber.trim(),
-    }),
-    ...(optionalText(values.location) && {
-      location: values.location.trim(),
-    }),
-    ...(optionalText(values.responsibleParty) && {
-      responsible_party: values.responsibleParty.trim(),
-    }),
-    ...(optionalText(values.correctiveAction) && {
-      corrective_action: values.correctiveAction.trim(),
-    }),
+    ncr_number: nullableText(values.ncrNumber),
+    location: nullableText(values.location),
+    responsible_party: nullableText(values.responsibleParty),
+    corrective_action: nullableText(values.correctiveAction),
   }
 }
 
@@ -398,10 +382,8 @@ function inspectionPayload(
     inspection_type: values.inspectionType,
     inspection_date: values.inspectionDate,
     overall_result: values.overallResult,
-    ...(optionalText(values.inspector) && {
-      inspector: values.inspector.trim(),
-    }),
-    ...(optionalText(values.notes) && { notes: values.notes.trim() }),
+    inspector: nullableText(values.inspector),
+    notes: nullableText(values.notes),
   }
 }
 

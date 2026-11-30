@@ -81,7 +81,7 @@ export type ToolboxTalkPayload = {
   talk_date: string
   topic: string
   attendee_ids: string[]
-  sign_off_url?: string
+  sign_off_url?: string | null
 }
 
 export type PpeIssuance = {
@@ -118,15 +118,15 @@ export type CreatePpePayload = {
   staff_id: string
   item: string
   qty_issued: number
-  issued_date?: string
-  condition?: string
+  issued_date?: string | null
+  condition?: string | null
 }
 
 export type UpdatePpePayload = {
   item?: string
   qty_issued?: number
-  issued_date?: string
-  condition?: string
+  issued_date?: string | null
+  condition?: string | null
 }
 
 export type Incident = {
@@ -172,9 +172,9 @@ export type IncidentPayload = {
   incident_date: string
   type: string
   description: string
-  injured_party_id?: string
+  injured_party_id?: string | null
   severity: string
-  action_taken?: string
+  action_taken?: string | null
 }
 
 export type Ncr = {
@@ -217,11 +217,11 @@ export type NcrResponse = {
 export type NcrFormValues = z.infer<typeof ncrSchema>
 
 export type NcrPayload = {
-  ncr_number?: string
+  ncr_number?: string | null
   description: string
-  location?: string
-  responsible_party?: string
-  corrective_action?: string
+  location?: string | null
+  responsible_party?: string | null
+  corrective_action?: string | null
   status: string
 }
 
@@ -260,7 +260,7 @@ export type InspectionFormValues = z.infer<typeof inspectionSchema>
 export type InspectionPayload = {
   inspection_type: string
   inspection_date: string
-  inspector?: string
+  inspector?: string | null
   overall_result: string
-  notes?: string
+  notes?: string | null
 }

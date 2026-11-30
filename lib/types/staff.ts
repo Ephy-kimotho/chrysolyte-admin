@@ -146,6 +146,10 @@ export type StaffMemberResponse = {
   /** Null until a photo is uploaded. */
   photo_url: string | null
   is_active: boolean
+  /** Latest KPI review composite score, when one has been recorded. */
+  kpi_efficiency?: number | null
+  /** Latest attendance or wage date (yyyy-MM-dd), when there is activity. */
+  last_active_on?: string | null
   /** Timestamp with offset, e.g. `2026-11-19 07:41:27.608949+00:00`. */
   created_at: string
 }
@@ -171,8 +175,8 @@ export type UpdateStaffMemberPayload = {
   start_date: string
   daily_rate: number
   health_status: StaffHealthStatus
-  /** ISO date (yyyy-MM-dd); only sent when the health status isn't Fit. */
-  return_to_work?: string
+  /** ISO date (yyyy-MM-dd), or null when the health status is Fit. */
+  return_to_work?: string | null
   /** False blocks them from signing in to their account. */
   is_active: boolean
 }

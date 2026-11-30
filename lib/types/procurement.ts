@@ -104,6 +104,7 @@ export type ProcurementRequestResponse = {
   status: string
   approved_by: string | null
   approved_at: string | null
+  decision_reason: string | null
   created_at: string
   updated_at: string
 }
@@ -121,6 +122,7 @@ export type ProcurementRequest = {
   approvedBy: string | null
   /** ISO date and time, or null before a decision. */
   approvedAt: string | null
+  decisionReason: string | null
   createdAt: string
   updatedAt: string
 }
@@ -186,12 +188,12 @@ export type QuotationFormValues = z.infer<typeof quotationSchema>
 
 /** Body of `POST /projects/procurement/{request_id}/quotations`. */
 export type QuotationPayload = {
-  supplier_id?: string
+  supplier_id?: string | null
   amount: number
-  lead_time_days?: number
-  valid_until?: string
-  notes?: string
-  document_url?: string
+  lead_time_days?: number | null
+  valid_until?: string | null
+  notes?: string | null
+  document_url?: string | null
 }
 
 /**
@@ -266,11 +268,11 @@ export type PurchaseOrderCreatePayload = {
 
 /** Body of `PATCH /projects/purchase-orders/{po_id}`. */
 export type PurchaseOrderUpdatePayload = {
-  supplier_id?: string
+  supplier_id?: string | null
   items: ProcurementItemLine[]
   total_amount: number
   status?: PurchaseOrderStatus
-  expected_delivery?: string
+  expected_delivery?: string | null
 }
 
 /** A goods received note as `GET /projects/grns` returns it. */

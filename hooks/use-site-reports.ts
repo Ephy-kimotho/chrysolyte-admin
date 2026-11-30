@@ -59,54 +59,18 @@ interface UpdateSiteReportOptions {
   values: SiteReportFormValues
 }
 
-type UpdateSiteReportResult = {
-  report: SiteReport
-  removed: boolean
-  removeError?: unknown
-}
-
-/**
- * Saves changes to a draft report. The API has no PATCH route, so the
- * corrected report is created first (carrying its photos over) and the old
- * draft is deleted afterwards. Only drafts are ever replaced.
- */
+/** Saves changes to a draft report in place, keeping its photos attached. */
 export function useUpdateSiteReport() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ report, values }: UpdateSiteReportOptions) => {
-      const updated = await siteReportsApi.createSiteReport(
-        report.projectId,
-        values,
-        report.photos
+    mutationFn: ({ report, values }: UpdateSiteReportOptions) =>
+      siteReportsApi.updateSiteReport(report.id, values),
+    onSuccess: (report) => {
+      notifySuccess(
+        "Report updated",
+        `The draft for ${report.reportDate} has been saved.`
       )
-
-      try {
-        await siteReportsApi.deleteSiteReport(report.id)
-        return {
-          report: updated,
-          removed: true,
-        } satisfies UpdateSiteReportResult
-      } catch (removeError) {
-        return {
-          report: updated,
-          removed: false,
-          removeError,
-        } satisfies UpdateSiteReportResult
-      }
-    },
-    onSuccess: ({ report, removed, removeError }) => {
-      if (removed) {
-        notifySuccess(
-          "Report updated",
-          `The draft for ${report.reportDate} has been saved.`
-        )
-      } else {
-        notifyError(
-          "Report saved, but the old draft wasn't removed",
-          removeError
-        )
-      }
       return queryClient.invalidateQueries({
         queryKey: siteReportsQueryKey(report.projectId),
       })

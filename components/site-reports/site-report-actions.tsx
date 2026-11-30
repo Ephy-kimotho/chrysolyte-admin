@@ -38,10 +38,7 @@ export function SiteReportActions({ report }: { report: SiteReport }) {
   const { hasPermission } = useAuth()
   const downloadPdf = useDownloadSiteReportPdf()
   const isDraft = report.approvalStatus === "Draft"
-  const canEdit =
-    isDraft &&
-    hasPermission("reports:create") &&
-    hasPermission("reports:delete")
+  const canEdit = isDraft && hasPermission("reports:create")
   const canSubmit = isDraft && hasPermission("reports:submit")
   const canApprove =
     hasPermission("reports:approve") &&

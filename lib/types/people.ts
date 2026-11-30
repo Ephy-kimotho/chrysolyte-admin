@@ -253,10 +253,10 @@ export type CreateWelfareIssuancePayload = {
   qty_issued: number
   /** ISO date (yyyy-MM-dd). */
   issued_date: string
-  /** Left out when none is given. */
-  condition?: string
-  /** Left out when none is given. */
-  notes?: string
+  /** Null clears the field on an update. */
+  condition?: string | null
+  /** Null clears the field on an update. */
+  notes?: string | null
 }
 
 export type ReturnWelfareIssuanceFormInput = z.input<
@@ -271,8 +271,8 @@ export type ReturnWelfareIssuanceFormValues = z.output<
 export type ReturnWelfareIssuancePayload = {
   /** ISO date (yyyy-MM-dd). */
   returned_date: string
-  /** Left out when none is given. */
-  condition?: string
+  /** Null clears the field on an update. */
+  condition?: string | null
 }
 
 /** A consumption entry as `GET /people/welfare/consumption` returns it. */

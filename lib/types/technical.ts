@@ -109,9 +109,9 @@ export type CreateDrawingPayload = {
   drawing_number: string
   title: string
   discipline: string
-  scale?: string
-  sheet_size?: string
-  current_revision?: string
+  scale?: string | null
+  sheet_size?: string | null
+  current_revision?: string | null
   status: string
 }
 
@@ -149,8 +149,8 @@ export type RevisionFormValues = z.infer<typeof revisionSchema>
 
 export type CreateRevisionPayload = {
   revision_code: string
-  description?: string
-  file_url?: string
+  description?: string | null
+  file_url?: string | null
   purpose: string
 }
 
@@ -194,16 +194,16 @@ export type RfiFormValues = z.infer<typeof rfiSchema>
 export type RfiResponseFormValues = z.infer<typeof rfiResponseSchema>
 
 export type CreateRfiPayload = {
-  rfi_number?: string
+  rfi_number?: string | null
   question: string
-  directed_to?: string
-  drawing_id?: string
+  directed_to?: string | null
+  drawing_id?: string | null
 }
 
 export type UpdateRfiPayload = {
   question?: string
-  directed_to?: string
-  drawing_id?: string
+  directed_to?: string | null
+  drawing_id?: string | null
 }
 
 export type Variation = {
@@ -246,12 +246,12 @@ export type VariationResponse = {
 export type VariationFormValues = z.infer<typeof variationSchema>
 
 export type CreateVariationPayload = {
-  variation_number?: string
+  variation_number?: string | null
   description: string
-  instructed_by?: string
-  instruction_date?: string
-  cost_implication?: number
-  programme_implication?: number
+  instructed_by?: string | null
+  instruction_date?: string | null
+  cost_implication?: number | null
+  programme_implication?: number | null
   status: string
 }
 

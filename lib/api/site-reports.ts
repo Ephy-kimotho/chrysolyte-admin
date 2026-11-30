@@ -120,6 +120,18 @@ export async function createSiteReport(
   return toSiteReport(response.data)
 }
 
+/** Saves changes to an existing draft report in place. */
+export async function updateSiteReport(
+  reportId: string,
+  values: SiteReportFormValues
+) {
+  const response = await axiosInstance.patch<SiteReportResponse>(
+    reportPath(reportId),
+    toPayload(values)
+  )
+  return toSiteReport(response.data)
+}
+
 /** Moves a draft report into the approval workflow. */
 export async function submitSiteReport(reportId: string) {
   const response = await axiosInstance.post<SiteReportResponse>(

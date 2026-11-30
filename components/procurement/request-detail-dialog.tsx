@@ -168,6 +168,16 @@ export function RequestDetailDialog({
               "Not yet"
             )}
           </DetailItem>
+          {request.decisionReason && (
+            <div className="col-span-2 flex flex-col gap-0.5 sm:col-span-4">
+              <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                Decision note
+              </dt>
+              <dd className="text-sm leading-relaxed">
+                {request.decisionReason}
+              </dd>
+            </div>
+          )}
           {request.purpose && (
             <div className="col-span-2 flex flex-col gap-0.5 sm:col-span-4">
               <dt className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">

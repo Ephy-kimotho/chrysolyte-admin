@@ -62,8 +62,8 @@ export async function createWelfareIssuance(
     item: values.item,
     qty_issued: values.qtyIssued,
     issued_date: values.issuedDate,
-    ...(values.condition && { condition: values.condition }),
-    ...(values.notes && { notes: values.notes }),
+    condition: values.condition || null,
+    notes: values.notes || null,
   }
   const response = await axiosInstance.post<WelfareIssuanceResponse>(
     issuancesPath,
@@ -79,7 +79,7 @@ export async function returnWelfareIssuance(
 ) {
   const payload: ReturnWelfareIssuancePayload = {
     returned_date: values.returnedDate,
-    ...(values.condition && { condition: values.condition }),
+    condition: values.condition || null,
   }
   const response = await axiosInstance.post<WelfareIssuanceResponse>(
     `${issuancesPath}/${encodeURIComponent(issuanceId)}/return`,
