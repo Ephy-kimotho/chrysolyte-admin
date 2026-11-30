@@ -61,7 +61,8 @@ function toStaffMember(member: StaffMemberResponse): StaffMember {
     returnToWork: member.return_to_work,
     isActive: member.is_active,
     createdAt: member.created_at,
-    // Not returned by the staff API yet.
+    // Not returned by the staff API yet. KPI reviews are fetched separately
+    // on the profile with `listStaffKpi`.
     projectId: null,
     kpi: null,
     kpiEfficiency: null,

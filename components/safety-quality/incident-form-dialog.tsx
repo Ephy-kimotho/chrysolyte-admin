@@ -13,7 +13,6 @@ import {
   type UseFormRegister,
 } from "react-hook-form"
 
-import { authInputClassName } from "@/components/auth/styles"
 import { DatePicker } from "@/components/date-picker"
 import { StaffCombobox } from "@/components/projects/staff-combobox"
 import { tableCardActionClassName } from "@/components/table-card"

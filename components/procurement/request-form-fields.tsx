@@ -63,10 +63,7 @@ export function RequestFormFields({
 }: RequestFormFieldsProps) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-      <Field
-        data-invalid={!!errors.projectId}
-        className="sm:col-span-2"
-      >
+      <Field data-invalid={!!errors.projectId} className="sm:col-span-2">
         <FieldLabel htmlFor={`${idPrefix}-project`}>Project</FieldLabel>
         <Controller
           control={control}

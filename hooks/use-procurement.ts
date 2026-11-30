@@ -130,7 +130,10 @@ export function useCreateSupplier() {
     mutationFn: ({ data }: CreateSupplierOptions) =>
       procurementApi.createSupplier(data),
     onSuccess: (supplier) => {
-      notifySuccess("Supplier added", `${supplier.name} is now in the directory.`)
+      notifySuccess(
+        "Supplier added",
+        `${supplier.name} is now in the directory.`
+      )
       return queryClient.invalidateQueries({ queryKey: suppliersPrefix })
     },
     onError: (error) => notifyError("Couldn't add the supplier", error),
@@ -497,8 +500,7 @@ export function useCreateGrn() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ data }: CreateGrnOptions) =>
-      procurementApi.createGrn(data),
+    mutationFn: ({ data }: CreateGrnOptions) => procurementApi.createGrn(data),
     onSuccess: (grn, { data }) => {
       notifySuccess(
         "Goods received note created",
@@ -529,8 +531,7 @@ export function useDeleteGrn() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ grn }: DeleteGrnOptions) =>
-      procurementApi.deleteGrn(grn.id),
+    mutationFn: ({ grn }: DeleteGrnOptions) => procurementApi.deleteGrn(grn.id),
     onSuccess: (_, { grn }) => {
       notifySuccess(
         "Goods received note deleted",

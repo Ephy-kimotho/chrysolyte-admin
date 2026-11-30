@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import {
   CircleCheck,
   EllipsisVertical,
@@ -232,6 +232,7 @@ function IncidentActions({ incident }: { incident: Incident }) {
         onCloseAutoFocus={focusTrigger}
       />
       <CloseIncidentDialog
+        key={`${incident.id}-${openDialog === "close" ? "open" : "closed"}`}
         incident={incident}
         open={openDialog === "close"}
         onOpenChange={(open) => setOpenDialog(open ? "close" : null)}
@@ -274,10 +275,6 @@ function CloseIncidentDialog({
 }: CloseIncidentDialogProps) {
   const closeIncident = useCloseIncident(incident.projectId)
   const [action, setAction] = useState(incident.actionTaken ?? "")
-
-  useEffect(() => {
-    if (open) setAction(incident.actionTaken ?? "")
-  }, [open, incident.actionTaken])
 
   function handleOpenChange(nextOpen: boolean) {
     if (closeIncident.isPending) return

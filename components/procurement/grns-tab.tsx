@@ -139,7 +139,7 @@ export function GrnsTab() {
               items.map((grn) => (
                 <TableRow key={grn.id}>
                   <TableCell
-                    className={`${tableCellClassName} whitespace-nowrap font-medium`}
+                    className={`${tableCellClassName} font-medium whitespace-nowrap`}
                   >
                     {grn.number}
                   </TableCell>
@@ -151,18 +151,16 @@ export function GrnsTab() {
                   <TableCell
                     className={`${tableCellClassName} whitespace-nowrap`}
                   >
-                    {grn.purchaseOrderId ? (
-                      purchaseOrderNumbers.get(grn.purchaseOrderId) ?? (
-                        <span
-                          className="font-mono text-xs"
-                          title={grn.purchaseOrderId}
-                        >
-                          #{shortReference(grn.purchaseOrderId)}
-                        </span>
-                      )
-                    ) : (
-                      "—"
-                    )}
+                    {grn.purchaseOrderId
+                      ? (purchaseOrderNumbers.get(grn.purchaseOrderId) ?? (
+                          <span
+                            className="font-mono text-xs"
+                            title={grn.purchaseOrderId}
+                          >
+                            #{shortReference(grn.purchaseOrderId)}
+                          </span>
+                        ))
+                      : "—"}
                   </TableCell>
                   <TableCell
                     className={`${tableCellClassName} whitespace-nowrap text-muted-foreground`}

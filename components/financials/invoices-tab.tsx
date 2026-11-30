@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { format } from "date-fns"
 import {
   DownloadIcon,
   EllipsisVerticalIcon,
@@ -283,7 +284,7 @@ function InvoiceDialog({
     setForm({
       projectId: invoice?.projectId ?? projectId ?? projects[0]?.id ?? "",
       number: invoice?.invoiceNumber ?? "",
-      invoiceDate: invoice?.invoiceDate ?? new Date().toISOString().slice(0, 10),
+      invoiceDate: invoice?.invoiceDate ?? format(new Date(), "yyyy-MM-dd"),
       dueDate: invoice?.dueDate ?? "",
       amount: invoice ? String(invoice.amount) : "",
       description: invoice?.description ?? "",

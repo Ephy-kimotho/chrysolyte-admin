@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  type FieldErrors,
-  type UseFormRegister,
-} from "react-hook-form"
+import { type FieldErrors, type UseFormRegister } from "react-hook-form"
 
 import { authInputClassName } from "@/components/auth/styles"
 import {

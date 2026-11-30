@@ -72,7 +72,6 @@ function toKnown<T extends string>(known: readonly T[], value: string) {
 
 const inspectionTypeLabels: Record<string, string> = {
   MEP: "MEP",
-  ConditionalPass: "Conditional pass",
 }
 
 const resultLabels: Record<string, string> = {

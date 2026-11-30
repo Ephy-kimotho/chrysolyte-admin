@@ -23,10 +23,7 @@ export const supplierSchema = z.object({
     .trim()
     .min(1, "Enter the supplier's name")
     .max(200, "Keep the name under 200 characters"),
-  contact: z
-    .string()
-    .trim()
-    .max(200, "Keep the contact under 200 characters"),
+  contact: z.string().trim().max(200, "Keep the contact under 200 characters"),
   phone: z.string().trim().max(30, "Keep the phone number under 30 characters"),
   email: z
     .string()
@@ -92,10 +89,7 @@ export const itemLineSchema = z.object({
 
 export const purchaseOrderSchema = z.object({
   projectId: z.string().min(1, "Choose a project"),
-  poNumber: z
-    .string()
-    .trim()
-    .max(30, "Keep the PO number under 30 characters"),
+  poNumber: z.string().trim().max(30, "Keep the PO number under 30 characters"),
   supplierId: z.string(),
   /** Used only to narrow the quotation list; not sent to the API. */
   requestId: z.string(),

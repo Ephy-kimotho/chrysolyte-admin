@@ -54,8 +54,7 @@ function toNullableNumber(value: unknown) {
 function toItems(value: unknown): ProcurementItem[] {
   if (!Array.isArray(value)) return []
   return value.filter(
-    (item): item is ProcurementItem =>
-      typeof item === "object" && item !== null
+    (item): item is ProcurementItem => typeof item === "object" && item !== null
   )
 }
 
@@ -458,9 +457,7 @@ function toGrn(row: GrnResponse): Grn {
     receivedAt: toIsoDateTime(row.received_at),
     items: toItems(row.items),
     photoUrls: Array.isArray(row.photo_urls)
-      ? row.photo_urls.filter(
-          (url): url is string => typeof url === "string"
-        )
+      ? row.photo_urls.filter((url): url is string => typeof url === "string")
       : [],
     storeUpdated: Boolean(row.store_updated),
     createdAt: toIsoDateTime(row.created_at),

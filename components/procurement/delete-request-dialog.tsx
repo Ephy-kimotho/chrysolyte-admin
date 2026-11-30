@@ -38,10 +38,7 @@ export function DeleteRequestDialog({
 
   function handleDelete(event: React.MouseEvent) {
     event.preventDefault()
-    deleteRequest.mutate(
-      { request },
-      { onSuccess: () => onOpenChange(false) }
-    )
+    deleteRequest.mutate({ request }, { onSuccess: () => onOpenChange(false) })
   }
 
   return (

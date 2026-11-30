@@ -97,9 +97,7 @@ export function PurchaseOrdersTab() {
           value={status ?? allOption}
           onValueChange={(value) =>
             setStatus(
-              value === allOption
-                ? undefined
-                : (value as PurchaseOrderStatus)
+              value === allOption ? undefined : (value as PurchaseOrderStatus)
             )
           }
         >
@@ -144,7 +142,9 @@ export function PurchaseOrdersTab() {
         />
       ) : (
         <Table
-          aria-busy={purchaseOrders.isPending || purchaseOrders.isPlaceholderData}
+          aria-busy={
+            purchaseOrders.isPending || purchaseOrders.isPlaceholderData
+          }
           className="min-w-[64rem]"
         >
           <TableHeader>
@@ -188,7 +188,7 @@ export function PurchaseOrdersTab() {
               items.map((purchaseOrder) => (
                 <TableRow key={purchaseOrder.id}>
                   <TableCell
-                    className={`${tableCellClassName} whitespace-nowrap font-medium`}
+                    className={`${tableCellClassName} font-medium whitespace-nowrap`}
                   >
                     {purchaseOrder.number}
                   </TableCell>
@@ -202,14 +202,13 @@ export function PurchaseOrdersTab() {
                     {purchaseOrder.supplierId
                       ? (supplierNames.get(purchaseOrder.supplierId) ?? (
                           <span title={purchaseOrder.supplierId}>
-                            Supplier{" "}
-                            {shortReference(purchaseOrder.supplierId)}
+                            Supplier {shortReference(purchaseOrder.supplierId)}
                           </span>
                         ))
                       : "—"}
                   </TableCell>
                   <TableCell
-                    className={`${tableCellClassName} whitespace-nowrap font-mono text-xs`}
+                    className={`${tableCellClassName} font-mono text-xs whitespace-nowrap`}
                   >
                     {purchaseOrder.quotationId ? (
                       <span title={purchaseOrder.quotationId}>
@@ -230,9 +229,7 @@ export function PurchaseOrdersTab() {
                     {formatCurrency(purchaseOrder.totalAmount)}
                   </TableCell>
                   <TableCell className={tableCellClassName}>
-                    <PurchaseOrderStatusBadge
-                      status={purchaseOrder.status}
-                    />
+                    <PurchaseOrderStatusBadge status={purchaseOrder.status} />
                   </TableCell>
                   <TableCell
                     className={`${tableCellClassName} whitespace-nowrap tabular-nums`}
@@ -243,9 +240,7 @@ export function PurchaseOrdersTab() {
                   </TableCell>
                   <TableCell className={`${tableCellClassName} w-0 py-1.5`}>
                     <div className="flex justify-end">
-                      <PurchaseOrderActions
-                        purchaseOrder={purchaseOrder}
-                      />
+                      <PurchaseOrderActions purchaseOrder={purchaseOrder} />
                     </div>
                   </TableCell>
                 </TableRow>

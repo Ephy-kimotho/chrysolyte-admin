@@ -8,12 +8,6 @@ import {
   variationEditableStatuses,
 } from "@/lib/types/technical"
 
-const requiredDateSchema = (message: string) =>
-  z
-    .string()
-    .min(1, message)
-    .refine((value) => isValid(parseISO(value)), "Enter a valid date")
-
 const optionalDateSchema = z
   .string()
   .refine(
@@ -26,9 +20,7 @@ const optionalAmountSchema = z
   .string()
   .trim()
   .refine(
-    (value) =>
-      value === "" ||
-      (Number.isFinite(Number(value)) && Number(value) >= 0),
+    (value) => value === "" || Number.isFinite(Number(value)),
     "Enter a valid amount"
   )
 

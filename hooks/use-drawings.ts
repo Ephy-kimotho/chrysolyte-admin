@@ -147,8 +147,9 @@ export function useDeleteRevision(
         "Revision deleted",
         `Revision ${revision.revisionCode} was removed from ${drawing.drawingNumber}.`
       )
+      queryClient.invalidateQueries({ queryKey: revisionsQueryKey(drawing.id) })
       return queryClient.invalidateQueries({
-        queryKey: revisionsQueryKey(drawing.id),
+        queryKey: drawingsQueryKey(drawing.projectId),
       })
     },
     onError: (error, revision) =>

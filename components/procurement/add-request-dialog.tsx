@@ -22,7 +22,9 @@ import { getErrorMessage } from "@/lib/api/errors"
 import { procurementRequestSchema } from "@/lib/schemas/procurement"
 import type { ProcurementRequestFormValues } from "@/lib/types/procurement"
 
-function emptyValues(projectId?: string): DefaultValues<ProcurementRequestFormValues> {
+function emptyValues(
+  projectId?: string
+): DefaultValues<ProcurementRequestFormValues> {
   return {
     projectId: projectId ?? "",
     item: "",
@@ -60,10 +62,7 @@ export function AddRequestDialog({ defaultProjectId }: AddRequestDialogProps) {
   }
 
   function onSubmit(data: ProcurementRequestFormValues) {
-    createRequest.mutate(
-      { data },
-      { onSuccess: () => handleOpenChange(false) }
-    )
+    createRequest.mutate({ data }, { onSuccess: () => handleOpenChange(false) })
   }
 
   return (

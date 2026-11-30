@@ -31,6 +31,7 @@ const warningStatuses = new Set([
   "IssuedForConstruction",
   "ForApproval",
   "ForConstruction",
+  "Outstanding",
   "Minor",
   "Moderate",
 ])

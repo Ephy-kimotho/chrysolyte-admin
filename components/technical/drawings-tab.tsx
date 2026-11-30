@@ -11,8 +11,10 @@ import {
   tableCellClassName,
   tableHeadClassName,
 } from "@/components/table-card"
-import { AddDrawingDialog } from "@/components/technical/drawing-form-dialog"
-import { UpdateDrawingDialog } from "@/components/technical/drawing-form-dialog"
+import {
+  AddDrawingDialog,
+  UpdateDrawingDialog,
+} from "@/components/technical/drawing-form-dialog"
 import { RevisionsDialog } from "@/components/technical/revisions-dialog"
 import { Button } from "@/components/ui/button"
 import {

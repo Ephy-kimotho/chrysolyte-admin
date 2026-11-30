@@ -56,7 +56,7 @@ export function ProjectSiteStaffTab({ projectId }: { projectId: string }) {
 
   // The assignments carry name and role; the rate, activity and KPI come
   // from the staff list.
-  const { data: staff } = useStaff()
+  const { data: staff } = useStaff({ activeOnly: false })
   const staffById = useMemo(
     () => new Map(staff?.map((member) => [member.id, member])),
     [staff]

@@ -41,11 +41,23 @@ export async function listRoles() {
 
 export async function getRole(name: string) {
   const response = await axiosInstance.get<
-    RoleResponse & { permissions: PermissionRef[] }
+    RoleResponse & {
+      permissions: {
+        permission_id: string
+        module: string
+        slug: string
+        description: string | null
+      }[]
+    }
   >(`/auth/roles/${encodeURIComponent(name)}`)
   return {
     ...toRole(response.data),
-    permissions: response.data.permissions,
+    permissions: response.data.permissions.map((permission) => ({
+      permissionId: permission.permission_id,
+      module: permission.module,
+      slug: permission.slug,
+      description: permission.description,
+    })),
   } satisfies RoleDetail
 }
 

@@ -37,6 +37,7 @@ import { useProcurementRequests } from "@/hooks/use-procurement"
 import { useProjects } from "@/hooks/use-projects"
 import { formatNumber } from "@/lib/format"
 import {
+  formatProcurementRequestStatus,
   procurementRequestStatuses,
   procurementUrgencies,
   shortReference,
@@ -119,11 +120,7 @@ export function RequestsTab() {
             <SelectItem value={allOption}>All statuses</SelectItem>
             {procurementRequestStatuses.map((option) => (
               <SelectItem key={option} value={option}>
-                {option === "PendingApproval"
-                  ? "Pending approval"
-                  : option === "OnOrder"
-                    ? "On order"
-                    : option}
+                {formatProcurementRequestStatus(option)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -136,9 +133,7 @@ export function RequestsTab() {
           value={urgency ?? allOption}
           onValueChange={(value) =>
             setUrgency(
-              value === allOption
-                ? undefined
-                : (value as ProcurementUrgency)
+              value === allOption ? undefined : (value as ProcurementUrgency)
             )
           }
         >
@@ -191,9 +186,7 @@ export function RequestsTab() {
               <TableHead className={tableHeadClassName}>Qty</TableHead>
               <TableHead className={tableHeadClassName}>Urgency</TableHead>
               <TableHead className={tableHeadClassName}>Status</TableHead>
-              <TableHead className={tableHeadClassName}>
-                Requested by
-              </TableHead>
+              <TableHead className={tableHeadClassName}>Requested by</TableHead>
               <TableHead className={tableHeadClassName}>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -225,7 +218,7 @@ export function RequestsTab() {
               items.map((request) => (
                 <TableRow key={request.id}>
                   <TableCell
-                    className={`${tableCellClassName} whitespace-nowrap font-mono text-xs`}
+                    className={`${tableCellClassName} font-mono text-xs whitespace-nowrap`}
                     title={request.id}
                   >
                     #{shortReference(request.id)}

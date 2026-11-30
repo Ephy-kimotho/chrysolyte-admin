@@ -70,7 +70,7 @@ export function AddWelfareIssuanceDialog({
 }: AddWelfareIssuanceDialogProps) {
   const [open, setOpen] = useState(false)
   const createIssuance = useCreateWelfareIssuance()
-  const { data: staff = [] } = useStaff({ activeOnly: false })
+  const { data: staff = [] } = useStaff({ activeOnly: true })
   const {
     control,
     register,

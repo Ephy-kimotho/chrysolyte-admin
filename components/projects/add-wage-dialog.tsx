@@ -56,7 +56,7 @@ function getDefaultValues(): DefaultValues<CreateWageFormInput> {
 export function AddWageDialog({ projectId }: { projectId: string }) {
   const [open, setOpen] = useState(false)
   const createWage = useCreateWage()
-  const { data: staff = [] } = useStaff({ activeOnly: false })
+  const { data: staff = [] } = useStaff({ activeOnly: true })
   const {
     control,
     register,

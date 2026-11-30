@@ -3,8 +3,7 @@
 import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Trash2 } from "lucide-react"
-import { useForm } from "react-hook-form"
-import { Controller } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 
 import { authInputClassName } from "@/components/auth/styles"
 import { ConfirmDialog } from "@/components/confirm-dialog"

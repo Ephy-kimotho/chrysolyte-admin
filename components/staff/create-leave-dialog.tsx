@@ -51,7 +51,7 @@ function getDefaultValues(): DefaultValues<CreateLeaveFormValues> {
 export function CreateLeaveDialog() {
   const [open, setOpen] = useState(false)
   const createLeave = useCreateLeave()
-  const { data: staff = [] } = useStaff({ activeOnly: false })
+  const { data: staff = [] } = useStaff({ activeOnly: true })
   const {
     control,
     register,

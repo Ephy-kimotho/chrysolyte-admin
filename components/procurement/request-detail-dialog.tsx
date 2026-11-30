@@ -3,11 +3,7 @@
 import { useMemo, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { ExternalLink, Plus, Trash2 } from "lucide-react"
-import {
-  Controller,
-  useForm,
-  type DefaultValues,
-} from "react-hook-form"
+import { Controller, useForm, type DefaultValues } from "react-hook-form"
 
 import { DatePicker } from "@/components/date-picker"
 import { LoadError } from "@/components/load-error"
@@ -16,10 +12,7 @@ import {
   ProcurementUrgencyBadge,
 } from "@/components/procurement/procurement-badges"
 import { SupplierCombobox } from "@/components/procurement/supplier-combobox"
-import {
-  tableCellClassName,
-  tableHeadClassName,
-} from "@/components/table-card"
+import { tableCellClassName, tableHeadClassName } from "@/components/table-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -29,11 +22,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  Field,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -144,6 +133,9 @@ export function RequestDetailDialog({
             {request.item} for {projectName}. Collect and compare supplier
             quotations, then pick the winning one.
           </DialogDescription>
+          <p className="font-mono text-xs break-all text-muted-foreground">
+            {request.id}
+          </p>
         </DialogHeader>
 
         <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-xl bg-muted/40 p-4 sm:grid-cols-4">
@@ -301,7 +293,10 @@ export function RequestDetailDialog({
                             rel="noreferrer"
                             className="mt-1 inline-flex items-center gap-1 text-xs text-primary underline-offset-4 hover:underline"
                           >
-                            <ExternalLink aria-hidden="true" className="size-3" />
+                            <ExternalLink
+                              aria-hidden="true"
+                              className="size-3"
+                            />
                             Document
                           </a>
                         )}
@@ -529,9 +524,7 @@ function AddQuotationForm({
         </Field>
 
         <Field data-invalid={!!errors.validUntil}>
-          <FieldLabel htmlFor="quotation-valid-until">
-            Valid until
-          </FieldLabel>
+          <FieldLabel htmlFor="quotation-valid-until">Valid until</FieldLabel>
           <Controller
             control={control}
             name="validUntil"
@@ -563,13 +556,8 @@ function AddQuotationForm({
           <FieldError>{errors.notes?.message}</FieldError>
         </Field>
 
-        <Field
-          data-invalid={!!errors.documentUrl}
-          className="sm:col-span-2"
-        >
-          <FieldLabel htmlFor="quotation-document">
-            Document URL
-          </FieldLabel>
+        <Field data-invalid={!!errors.documentUrl} className="sm:col-span-2">
+          <FieldLabel htmlFor="quotation-document">Document URL</FieldLabel>
           <Input
             id="quotation-document"
             type="url"

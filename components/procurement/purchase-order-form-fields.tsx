@@ -109,10 +109,7 @@ export function PurchaseOrderFormFields({
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-      <Field
-        data-invalid={!!errors.projectId}
-        className="sm:col-span-2"
-      >
+      <Field data-invalid={!!errors.projectId} className="sm:col-span-2">
         <FieldLabel htmlFor={`${idPrefix}-project`}>
           {mode === "create" ? "Project" : "Project (fixed)"}
         </FieldLabel>
@@ -125,7 +122,12 @@ export function PurchaseOrderFormFields({
               ref={field.ref}
               name={field.name}
               value={field.value}
-              onChange={(option) => field.onChange(option?.value ?? "")}
+              onChange={(option) => {
+                field.onChange(option?.value ?? "")
+                // A request and quotation belong to one project.
+                setValue("requestId", "", { shouldDirty: true })
+                setValue("quotationId", "", { shouldDirty: true })
+              }}
               onBlur={field.onBlur}
               disabled={mode === "edit"}
               aria-invalid={!!errors.projectId}
@@ -281,7 +283,7 @@ export function PurchaseOrderFormFields({
 
           <Field data-invalid={!!errors.quotationId}>
             <FieldLabel htmlFor={`${idPrefix}-quotation`}>
-              <OptionalLabel>Winning quotation</OptionalLabel>
+              <OptionalLabel>Quotation</OptionalLabel>
             </FieldLabel>
             <Controller
               control={control}
@@ -330,9 +332,7 @@ export function PurchaseOrderFormFields({
                       .join(" · "),
                   }))}
                   placeholder={
-                    requestId
-                      ? "Choose a quotation"
-                      : "Choose a request first"
+                    requestId ? "Choose a quotation" : "Choose a request first"
                   }
                   searchPlaceholder="Search quotations by supplier"
                   emptyMessage={
