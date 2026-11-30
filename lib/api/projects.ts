@@ -1,4 +1,5 @@
 import { axiosInstance } from "@/lib/axios"
+import { deleteMedia, listMedia, uploadMedia } from "@/lib/api/media"
 import {
   contractTypeApiValues,
   contractTypes,
@@ -104,23 +105,24 @@ export async function deleteProject(projectId: string) {
   )
 }
 
-/** Uploads a project's cover photo, replacing any it had. */
+/** Uploads a project's cover photo through the media library. */
 export async function uploadProjectPhoto(projectId: string, photo: File) {
-  const body = new FormData()
-  body.append("file", photo)
-
-  // Axios sets the multipart Content-Type, boundary included, for FormData.
-  const response = await axiosInstance.post(
-    `/projects/projects/${encodeURIComponent(projectId)}/photo`,
-    body
-  )
-  return response.data
+  return uploadMedia({
+    file: photo,
+    tag: "project.cover",
+    entityType: "project",
+    entityId: projectId,
+  })
 }
 
+/** Removes the project's cover from the media library. */
 export async function deleteProjectPhoto(projectId: string) {
-  await axiosInstance.delete(
-    `/projects/projects/${encodeURIComponent(projectId)}/photo`
-  )
+  const assets = await listMedia({
+    tag: "project.cover",
+    entityType: "project",
+    entityId: projectId,
+  })
+  await Promise.all(assets.map((asset) => deleteMedia(asset.assetId)))
 }
 
 function instructionsPath(projectId: string) {

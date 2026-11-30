@@ -70,6 +70,26 @@ export async function uploadMedia(values: {
   return toMediaAsset(response.data)
 }
 
+export async function uploadMediaBulk(values: {
+  files: File[]
+  tag: string
+  entityType: string
+  entityId?: string
+  caption?: string
+}) {
+  const body = new FormData()
+  for (const file of values.files) body.append("files", file)
+  body.append("tag", values.tag)
+  body.append("entity_type", values.entityType)
+  if (values.entityId) body.append("entity_id", values.entityId)
+  if (values.caption) body.append("caption", values.caption)
+  const response = await axiosInstance.post<MediaResponse[]>(
+    "/projects/media/bulk",
+    body
+  )
+  return response.data.map(toMediaAsset)
+}
+
 export async function updateMedia(
   assetId: string,
   values: { caption?: string; position?: number }

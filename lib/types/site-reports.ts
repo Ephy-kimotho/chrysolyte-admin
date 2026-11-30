@@ -143,9 +143,3 @@ export type SiteReportFormValues = z.infer<typeof siteReportSchema>
 /** The report fields the workflow mutations need for cache invalidation. */
 export type SiteReportRef = Pick<SiteReport, "id" | "projectId" | "reportDate">
 
-/** Response from the photo upload/delete endpoints. */
-export type SiteReportPhotosResponse = {
-  report_id: string
-  added?: string[]
-  photos: string[] | null
-}

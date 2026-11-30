@@ -1,9 +1,9 @@
 import { axiosInstance } from "@/lib/axios"
+import { deleteMedia, listMedia, uploadMediaBulk } from "@/lib/api/media"
 import type {
   CreateSiteReportPayload,
   SiteReport,
   SiteReportFormValues,
-  SiteReportPhotosResponse,
   SiteReportResponse,
   SiteReportWorkforce,
 } from "@/lib/types/site-reports"
@@ -152,26 +152,28 @@ export async function deleteSiteReport(reportId: string) {
   await axiosInstance.delete(reportPath(reportId))
 }
 
-/** Appends one or more photos to a report. */
+/** Appends one or more photos to a report through the media library. */
 export async function uploadSiteReportPhotos(reportId: string, files: File[]) {
-  const body = new FormData()
-  for (const file of files) body.append("files", file)
-
-  // Axios sets the multipart Content-Type, boundary included, for FormData.
-  const response = await axiosInstance.post<SiteReportPhotosResponse>(
-    `${reportPath(reportId)}/photos`,
-    body
-  )
-  return response.data
+  return uploadMediaBulk({
+    files,
+    tag: "site_report.photo",
+    entityType: "site_report",
+    entityId: reportId,
+  })
 }
 
-/** Detaches one photo, which the API also deletes from storage. */
+/** Detaches one photo and deletes the media asset behind it. */
 export async function deleteSiteReportPhoto(reportId: string, url: string) {
-  const response = await axiosInstance.delete<SiteReportPhotosResponse>(
-    `${reportPath(reportId)}/photos`,
-    { params: { url } }
-  )
-  return response.data
+  const assets = await listMedia({
+    tag: "site_report.photo",
+    entityType: "site_report",
+    entityId: reportId,
+  })
+  const matches = assets.filter((asset) => asset.url === url)
+  if (matches.length === 0) {
+    throw new Error("This photo is no longer in the media library")
+  }
+  await Promise.all(matches.map((asset) => deleteMedia(asset.assetId)))
 }
 
 /** Downloads a report as a PDF blob. */
