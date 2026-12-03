@@ -1,8 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { ChevronDown } from "lucide-react"
+import { Collapsible } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -30,8 +33,47 @@ import {
   type NavItem,
 } from "@/lib/navigation"
 import { useAuth } from "@/providers/auth-provider"
+import { cn } from "@/lib/utils"
 
 const ANNOUNCEMENTS_HREF = "/announcements"
+
+/** A sidebar section whose links can be folded away by its heading. */
+function CollapsibleNavGroup({
+  title,
+  children,
+}: {
+  title: string
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(true)
+
+  return (
+    <Collapsible.Root open={open} onOpenChange={setOpen}>
+      <SidebarGroup className="px-4 py-0">
+        <Collapsible.Trigger asChild>
+          <SidebarGroupLabel
+            asChild
+            className="h-8 cursor-pointer px-3 text-[0.6875rem] font-bold tracking-[0.14em] text-sidebar-foreground/80 uppercase select-none hover:text-sidebar-foreground"
+          >
+            <button type="button" className="w-full justify-between">
+              {title}
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  "transition-transform duration-200",
+                  !open && "-rotate-90"
+                )}
+              />
+            </button>
+          </SidebarGroupLabel>
+        </Collapsible.Trigger>
+        <Collapsible.Content>
+          <SidebarGroupContent>{children}</SidebarGroupContent>
+        </Collapsible.Content>
+      </SidebarGroup>
+    </Collapsible.Root>
+  )
+}
 
 /** A count pill in the top-right corner of a sidebar link. */
 function NavBadge({ count }: { count: number }) {
@@ -139,16 +181,11 @@ export function AppSidebar() {
         )}
 
         {groups.map((group) => (
-          <SidebarGroup key={group.title} className="px-4 py-0">
-            <SidebarGroupLabel className="h-7 px-3 text-[0.6875rem] font-semibold tracking-[0.12em] text-sidebar-foreground/50 uppercase">
-              {group.title}
-            </SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu className="gap-1">
-                {group.items.map(renderNavItem)}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          <CollapsibleNavGroup key={group.title} title={group.title}>
+            <SidebarMenu className="gap-1">
+              {group.items.map(renderNavItem)}
+            </SidebarMenu>
+          </CollapsibleNavGroup>
         ))}
       </SidebarContent>
 
