@@ -3,6 +3,7 @@
 import { AddDeliverableDialog } from "@/components/design/add-deliverable-dialog"
 import { DeliverableActions } from "@/components/design/deliverable-actions"
 import { LoadError } from "@/components/load-error"
+import { StatusBadge } from "@/components/status-badge"
 import {
   TableCard,
   tableCellClassName,
@@ -21,7 +22,7 @@ import { useDesignDeliverables } from "@/hooks/use-design-deliverables"
 import { useStaffNames } from "@/hooks/use-staff-names"
 import { formatDate } from "@/lib/format"
 
-const columnCount = 8
+const columnCount = 9
 
 type DesignDeliverablesTableProps = {
   projectId: string
@@ -58,7 +59,7 @@ export function DesignDeliverablesTable({
           isRetrying={deliverablesQuery.isFetching}
         />
       ) : (
-        <Table className="min-w-[52rem]">
+        <Table className="min-w-[60rem]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className={tableHeadClassName}>Discipline</TableHead>
@@ -67,6 +68,7 @@ export function DesignDeliverablesTable({
               <TableHead className={tableHeadClassName}>Lead</TableHead>
               <TableHead className={tableHeadClassName}>Deadline</TableHead>
               <TableHead className={tableHeadClassName}>Progress</TableHead>
+              <TableHead className={tableHeadClassName}>Status</TableHead>
               <TableHead className={tableHeadClassName}>
                 Client approval
               </TableHead>
@@ -117,6 +119,13 @@ export function DesignDeliverablesTable({
                   </TableCell>
                   <TableCell className={`${tableCellClassName} tabular-nums`}>
                     {item.progress}%
+                  </TableCell>
+                  <TableCell className={tableCellClassName}>
+                    {item.status ? (
+                      <StatusBadge status={item.status} />
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
                   </TableCell>
                   <TableCell className={tableCellClassName}>
                     {item.clientApproval}

@@ -1,7 +1,14 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { EllipsisVertical, Pencil, Trash2 } from "lucide-react"
+
+import {
+  CheckCircle2,
+  EllipsisVertical,
+  Pencil,
+  RotateCcw,
+  Trash2,
+} from "lucide-react"
 
 import { DeleteDeliverableDialog } from "@/components/design/delete-deliverable-dialog"
 import { UpdateDeliverableDialog } from "@/components/design/update-deliverable-dialog"
@@ -12,7 +19,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { DesignDeliverable } from "@/lib/types/design"
+import { useSetDesignDeliverableStatus } from "@/hooks/use-set-design-deliverable-status"
+import {
+  completedDesignDeliverableStatus,
+  newDesignDeliverableStatus,
+  type DesignDeliverable,
+} from "@/lib/types/design"
 
 type OpenDialog = "update" | "delete" | null
 
@@ -24,6 +36,9 @@ export function DeliverableActions({
 }) {
   const [openDialog, setOpenDialog] = useState<OpenDialog>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const setStatus = useSetDesignDeliverableStatus()
+  const isCompleted =
+    deliverable.status === completedDesignDeliverableStatus
 
   // The dialogs open from a menu that's gone by the time they close, so
   // send focus back to the ⋮ button instead.
@@ -48,6 +63,25 @@ export function DeliverableActions({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48 p-1.5">
+          <DropdownMenuItem
+            className="h-9 px-2"
+            disabled={setStatus.isPending}
+            onSelect={() =>
+              setStatus.mutate({
+                deliverable,
+                status: isCompleted
+                  ? newDesignDeliverableStatus
+                  : completedDesignDeliverableStatus,
+              })
+            }
+          >
+            {isCompleted ? (
+              <RotateCcw aria-hidden="true" />
+            ) : (
+              <CheckCircle2 aria-hidden="true" />
+            )}
+            {isCompleted ? "Reopen deliverable" : "Mark as completed"}
+          </DropdownMenuItem>
           <DropdownMenuItem
             className="h-9 px-2"
             onSelect={() => setOpenDialog("update")}

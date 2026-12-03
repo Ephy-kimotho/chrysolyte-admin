@@ -55,6 +55,11 @@ export const procurementRequestSchema = z.object({
 
 export const quotationSchema = z.object({
   supplierId: z.string(),
+  /** Used when the supplier isn't in the directory yet. */
+  supplierName: z
+    .string()
+    .trim()
+    .max(200, "Keep the supplier name under 200 characters"),
   amount: z
     .number("Enter the quoted amount")
     .nonnegative("The amount can't be negative"),

@@ -19,7 +19,12 @@ export const staffHealthStatuses = ["Fit", "Restricted duty", "Unfit"] as const
 export type StaffHealthStatus = (typeof staffHealthStatuses)[number]
 
 // Sent to the API exactly as written here.
-export const staffEmploymentTypes = ["Permanent", "Casual"] as const
+export const staffEmploymentTypes = [
+  "Permanent",
+  "Contractual",
+  "Casual",
+  "Other",
+] as const
 
 export type StaffEmploymentType = (typeof staffEmploymentTypes)[number]
 

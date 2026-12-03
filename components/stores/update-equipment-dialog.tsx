@@ -17,7 +17,6 @@ import { useUpdateEquipment } from "@/hooks/use-update-equipment"
 import { getErrorMessage } from "@/lib/api/errors"
 import { createEquipmentSchema } from "@/lib/schemas/stores"
 import {
-  isEquipmentCategory,
   isEquipmentCondition,
   type CreateEquipmentFormValues,
   type Equipment,
@@ -91,11 +90,9 @@ function UpdateEquipmentForm({
     defaultValues: {
       assetNumber: equipment.assetNumber ?? "",
       item: equipment.item,
-      // An unknown category or condition is left blank, so a valid one has
-      // to be chosen.
-      category: isEquipmentCategory(equipment.category)
-        ? equipment.category
-        : undefined,
+      // A custom category opens in the Other input; an unknown condition is
+      // left blank so a valid one has to be chosen.
+      category: equipment.category ?? "",
       condition: isEquipmentCondition(equipment.condition)
         ? equipment.condition
         : undefined,

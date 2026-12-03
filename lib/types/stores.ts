@@ -208,7 +208,8 @@ export type CreateEquipmentFormValues = z.infer<typeof createEquipmentSchema>
 export type CreateEquipmentPayload = {
   asset_number: string
   item: string
-  category: EquipmentCategory
+  /** A predefined category, or a custom one typed under “Other”. */
+  category: string
   qty: number
   condition: EquipmentCondition
   /** The project it's assigned to. Left out for the general store. */

@@ -1,7 +1,6 @@
 import type { z } from "zod"
 
 import type { designDeliverableSchema } from "@/lib/schemas/design"
-import type { InstructionDiscipline } from "@/lib/types/projects"
 
 export const clientApprovalStatuses = [
   "Pending",
@@ -16,14 +15,24 @@ export const designStages = [
   "Concept",
   "Schematic",
   "Detailed Design",
-  "Tender",
+  "Tender Package",
   "Construction",
 ] as const
 
 export type DesignStage = (typeof designStages)[number]
 
+/** The status values the portal works with, though older rows may differ. */
+export const designDeliverableStatuses = ["Active", "Completed"] as const
+
+export type DesignDeliverableStatus =
+  (typeof designDeliverableStatuses)[number]
+
 /** New deliverables start with this status. */
-export const newDesignDeliverableStatus = "Active"
+export const newDesignDeliverableStatus: DesignDeliverableStatus = "Active"
+
+/** Closing a deliverable moves it to this status. */
+export const completedDesignDeliverableStatus: DesignDeliverableStatus =
+  "Completed"
 
 export type DesignDeliverable = {
   id: string
@@ -76,8 +85,10 @@ export type DesignDeliverableFormValues = z.infer<
  * `PATCH /projects/design/{design_id}`.
  */
 export type CreateDesignDeliverablePayload = {
-  discipline: InstructionDiscipline
-  stage: DesignStage
+  /** A predefined discipline, or a custom one typed under “Other”. */
+  discipline: string
+  /** A predefined stage, or a custom one typed under “Other”. */
+  stage: string
   deliverable: string
   /** Staff ID of the person leading the deliverable. */
   lead_id: string

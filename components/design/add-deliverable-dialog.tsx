@@ -28,6 +28,8 @@ function getDefaultValues(
 ): DefaultValues<DesignDeliverableFormValues> {
   return {
     projectId,
+    discipline: "",
+    stage: "",
     deliverable: "",
     leadId: "",
     reviewerId: "",

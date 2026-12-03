@@ -16,16 +16,10 @@ import {
 import { useUpdateDesignDeliverable } from "@/hooks/use-update-design-deliverable"
 import { getErrorMessage } from "@/lib/api/errors"
 import { designDeliverableSchema } from "@/lib/schemas/design"
-import {
-  designStages,
-  type DesignDeliverable,
-  type DesignDeliverableFormValues,
-  type DesignStage,
+import type {
+  DesignDeliverable,
+  DesignDeliverableFormValues,
 } from "@/lib/types/design"
-import {
-  instructionDisciplines,
-  type InstructionDiscipline,
-} from "@/lib/types/projects"
 
 type UpdateDeliverableDialogProps = {
   deliverable: DesignDeliverable
@@ -75,11 +69,6 @@ export function UpdateDeliverableDialog({
   )
 }
 
-/** Undefined when the API sends a value the select doesn't offer. */
-function toKnown<T extends string>(known: readonly T[], value: string) {
-  return known.includes(value as T) ? (value as T) : undefined
-}
-
 function UpdateDeliverableForm({
   deliverable,
   updateDeliverable,
@@ -98,11 +87,8 @@ function UpdateDeliverableForm({
     resolver: zodResolver(designDeliverableSchema),
     defaultValues: {
       projectId: deliverable.projectId,
-      discipline: toKnown<InstructionDiscipline>(
-        instructionDisciplines,
-        deliverable.discipline
-      ),
-      stage: toKnown<DesignStage>(designStages, deliverable.stage),
+      discipline: deliverable.discipline,
+      stage: deliverable.stage,
       deliverable: deliverable.deliverable,
       leadId: deliverable.leadId,
       reviewerId: deliverable.reviewerId,

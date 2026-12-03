@@ -257,6 +257,7 @@ function toQuotation(row: QuotationResponse): Quotation {
     id: row.quotation_id,
     requestId: row.request_id,
     supplierId: row.supplier_id || null,
+    supplierName: row.supplier_name || null,
     amount: toNumber(row.amount),
     leadTimeDays: toNullableNumber(row.lead_time_days),
     validUntil: row.valid_until || null,
@@ -283,6 +284,7 @@ export async function createQuotation(
   const payload: QuotationPayload = {
     amount: values.amount,
     ...(values.supplierId ? { supplier_id: values.supplierId } : {}),
+    ...(values.supplierName ? { supplier_name: values.supplierName } : {}),
     ...(values.leadTimeDays !== null
       ? { lead_time_days: values.leadTimeDays }
       : {}),
@@ -299,7 +301,7 @@ export async function createQuotation(
 
 /**
  * Saves changes to a quotation. Empty notes and document URL clear those
- * fields; the API can't clear a supplier, lead time or valid-until date.
+ * fields; the API can't clear a lead time or valid-until date.
  */
 export async function updateQuotation(
   quotationId: string,
@@ -310,6 +312,7 @@ export async function updateQuotation(
     notes: values.notes || null,
     document_url: values.documentUrl || null,
     supplier_id: values.supplierId || null,
+    supplier_name: values.supplierName || null,
     lead_time_days: values.leadTimeDays,
     valid_until: values.validUntil || null,
   }

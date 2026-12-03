@@ -10,82 +10,140 @@ import {
  */
 export const CHANGE_PASSWORD_ROUTE = "/change-password"
 
-export const navItems = [
-  { title: "Dashboard", href: "/dashboard", permission: "dashboard:ceo" },
-  { title: "Projects", href: "/projects", permission: "projects:view" },
-  { title: "Clients", href: "/clients", permission: "clients:view" },
+export type NavItem = {
+  title: string
+  href: string
+  permission?: string
+}
+
+export type NavGroup = {
+  title: string
+  items: readonly NavItem[]
+}
+
+/** The dashboard link sits above the grouped sections. */
+export const dashboardNavItem: NavItem = {
+  title: "Dashboard",
+  href: "/dashboard",
+  permission: "dashboard:ceo",
+}
+
+/** Staff sidebar links, grouped by the part of the business they serve. */
+export const navGroups: readonly NavGroup[] = [
   {
-    title: "Site Reports",
-    href: "/site-reports",
-    permission: "reports:view",
+    title: "Plan",
+    items: [
+      { title: "Clients", href: "/clients", permission: "clients:view" },
+      { title: "Projects", href: "/projects", permission: "projects:view" },
+      {
+        title: "Project Consultants",
+        href: "/project-consultants",
+        permission: "instructions:view",
+      },
+      {
+        title: "Procurement",
+        href: "/procurement",
+        permission: "procurement:view",
+      },
+    ],
   },
   {
-    title: "Construction",
-    href: "/construction",
-    permission: "projects:view",
+    title: "Design",
+    items: [
+      {
+        title: "Design Portal",
+        href: "/design-portal",
+        permission: "design:view",
+      },
+      {
+        title: "Technical",
+        href: "/technical",
+        permission: "drawings:view",
+      },
+    ],
   },
   {
-    title: "Project Consultants",
-    href: "/project-consultants",
-    permission: "instructions:view",
+    title: "Build",
+    items: [
+      {
+        title: "Construction",
+        href: "/construction",
+        permission: "projects:view",
+      },
+      {
+        title: "Site Reports",
+        href: "/site-reports",
+        permission: "reports:view",
+      },
+      {
+        title: "Safety & Quality",
+        href: "/safety-quality",
+        permission: "safety:view",
+      },
+      { title: "Stores", href: "/stores", permission: "stores:view" },
+    ],
   },
   {
-    title: "Design Portal",
-    href: "/design-portal",
-    permission: "design:view",
+    title: "Control",
+    items: [
+      {
+        title: "Financials",
+        href: "/financials",
+        permission: "finance:view",
+      },
+      {
+        title: "Staff & KPI",
+        href: "/staff-kpi",
+        permission: "staff:view",
+      },
+      {
+        title: "COO Operations",
+        href: "/coo-operations",
+        permission: "office:view",
+      },
+    ],
   },
   {
-    title: "Technical",
-    href: "/technical",
-    permission: "drawings:view",
+    title: "Review",
+    items: [
+      {
+        title: "Board Analysis",
+        href: "/board-analysis",
+        permission: "dashboard:board",
+      },
+      { title: "Media", href: "/media", permission: "media:view" },
+      {
+        title: "Announcements",
+        href: "/announcements",
+        permission: "announcements:view",
+      },
+      {
+        title: "Notifications",
+        href: "/notifications",
+        permission: "notifications:view",
+      },
+    ],
   },
   {
-    title: "Procurement",
-    href: "/procurement",
-    permission: "procurement:view",
+    title: "Admin",
+    items: [
+      { title: "Users", href: "/users", permission: "auth:users:view" },
+      {
+        title: "Roles & Permissions",
+        href: "/roles",
+        permission: "auth:roles:manage",
+      },
+      { title: "Audit Log", href: "/audit", permission: "auth:audit:view" },
+      { title: "Settings", href: "/settings", permission: "settings:view" },
+    ],
   },
-  {
-    title: "Safety & Quality",
-    href: "/safety-quality",
-    permission: "safety:view",
-  },
-  {
-    title: "COO Operations",
-    href: "/coo-operations",
-    permission: "office:view",
-  },
-  { title: "Stores", href: "/stores", permission: "stores:view" },
-  { title: "Financials", href: "/financials", permission: "finance:view" },
-  {
-    title: "Staff & KPI",
-    href: "/staff-kpi",
-    permission: "staff:view",
-  },
-  {
-    title: "Board Analysis",
-    href: "/board-analysis",
-    permission: "dashboard:board",
-  },
-  {
-    title: "Announcements",
-    href: "/announcements",
-    permission: "announcements:view",
-  },
-  { title: "Media", href: "/media", permission: "media:view" },
-  {
-    title: "Notifications",
-    href: "/notifications",
-    permission: "notifications:view",
-  },
-  { title: "Users", href: "/users", permission: "auth:users:view" },
-  {
-    title: "Roles & Permissions",
-    href: "/roles",
-    permission: "auth:roles:manage",
-  },
-  { title: "Settings", href: "/settings", permission: "settings:view" },
-  { title: "Audit Log", href: "/audit", permission: "auth:audit:view" },
-] as const
+]
+
+/** Flat list, dashboard first, for route titles and page guards. */
+export const navItems: readonly NavItem[] = [
+  dashboardNavItem,
+  ...navGroups.flatMap((group) => group.items),
+]
 
 /** Where client accounts work. Everything under it is client-only. */
 export const PORTAL_ROUTE = "/portal"
@@ -128,16 +186,39 @@ export function getHomeRoute(
   return firstAllowed?.href ?? "/profile"
 }
 
-/** Sidebar links the user is allowed to see. */
+/** Whether a user with these permissions may see a link. */
+function isAllowed(item: NavItem, permissions: readonly string[]) {
+  return !item.permission || permissions.includes("*") ||
+    permissions.includes(item.permission)
+}
+
+/** Sidebar links the user is allowed to see, as one flat list. */
 export function getNavItems(
   user: AuthUser | null,
   permissions: readonly string[] = []
-) {
+): readonly NavItem[] {
   if (user && isClientUser(user)) return portalNavItems
-  return navItems.filter(
-    (item) => !item.permission || permissions.includes("*") ||
-      permissions.includes(item.permission)
-  )
+  return navItems.filter((item) => isAllowed(item, permissions))
+}
+
+/**
+ * Sidebar links grouped for display. Groups with no permitted links are
+ * dropped, and client accounts get their portal section instead.
+ */
+export function getNavGroups(
+  user: AuthUser | null,
+  permissions: readonly string[] = []
+): NavGroup[] {
+  if (user && isClientUser(user)) {
+    return [{ title: "Portal", items: portalNavItems }]
+  }
+
+  return navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => isAllowed(item, permissions)),
+    }))
+    .filter((group) => group.items.length > 0)
 }
 
 /**
@@ -159,6 +240,5 @@ export function canAccessPage(
     isNavItemActive(pathname, entry.href)
   )
   if (!item) return true
-  return !item.permission || permissions.includes("*") ||
-    permissions.includes(item.permission)
+  return isAllowed(item, permissions)
 }

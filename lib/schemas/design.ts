@@ -1,17 +1,25 @@
 import { isValid, parseISO } from "date-fns"
 import { z } from "zod"
 
-import { designStages } from "@/lib/types/design"
-import { instructionDisciplines } from "@/lib/types/projects"
-
 /**
  * The fields both deliverable forms hold. Only the update form shows
  * `clientApproved`; a new deliverable always starts as pending.
+ *
+ * Discipline and stage accept a custom value typed under “Other”, so they
+ * are free strings rather than enums.
  */
 export const designDeliverableSchema = z.object({
   projectId: z.string("Choose a project").min(1, "Choose a project"),
-  discipline: z.enum(instructionDisciplines, "Choose the discipline"),
-  stage: z.enum(designStages, "Choose the stage"),
+  discipline: z
+    .string("Choose the discipline")
+    .trim()
+    .min(1, "Choose the discipline")
+    .max(100, "Keep the discipline under 100 characters"),
+  stage: z
+    .string("Choose the stage")
+    .trim()
+    .min(1, "Choose the stage")
+    .max(50, "Keep the stage under 50 characters"),
   deliverable: z.string().trim().min(1, "Enter the deliverable"),
   leadId: z.string("Choose who leads it").min(1, "Choose who leads it"),
   reviewerId: z.string("Choose who reviews it").min(1, "Choose who reviews it"),

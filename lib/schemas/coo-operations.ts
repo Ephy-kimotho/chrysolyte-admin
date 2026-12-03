@@ -1,11 +1,13 @@
 import { isValid, parseISO } from "date-fns"
 import { z } from "zod"
 
-import { officeTaskCategories } from "@/lib/types/coo-operations"
-
 export const createOfficeTaskSchema = z.object({
   projectId: z.string("Choose the project").min(1, "Choose the project"),
-  category: z.enum(officeTaskCategories, "Choose a category"),
+  category: z
+    .string("Choose a category")
+    .trim()
+    .min(1, "Choose a category")
+    .max(50, "Keep the category under 50 characters"),
   task: z.string().trim().min(1, "Describe the task"),
   owner: z.string().trim().min(1, "Enter who owns the task"),
   deadline: z

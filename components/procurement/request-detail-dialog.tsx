@@ -22,7 +22,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -112,11 +117,13 @@ export function RequestDetailDialog({
   }
 
   function supplierName(quotation: Quotation) {
-    if (!quotation.supplierId) return "No supplier"
-    return (
-      supplierNames.get(quotation.supplierId) ??
-      `Supplier ${shortReference(quotation.supplierId)}`
-    )
+    if (quotation.supplierId) {
+      return (
+        supplierNames.get(quotation.supplierId) ??
+        `Supplier ${shortReference(quotation.supplierId)}`
+      )
+    }
+    return quotation.supplierName || "No supplier"
   }
 
   return (
@@ -419,6 +426,7 @@ function DetailItem({
 
 const quotationDefaultValues: DefaultValues<QuotationFormValues> = {
   supplierId: "",
+  supplierName: "",
   leadTimeDays: null,
   validUntil: "",
   notes: "",
@@ -439,6 +447,7 @@ function AddQuotationForm({
     control,
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<QuotationFormValues>({
     resolver: zodResolver(quotationSchema),
@@ -486,7 +495,13 @@ function AddQuotationForm({
                 ref={field.ref}
                 name={field.name}
                 value={field.value}
-                onChange={(option) => field.onChange(option?.value ?? "")}
+                onChange={(option) => {
+                  field.onChange(option?.value ?? "")
+                  // A directory supplier replaces any manual name.
+                  if (option) {
+                    setValue("supplierName", "", { shouldDirty: true })
+                  }
+                }}
                 onBlur={field.onBlur}
                 clearable
                 aria-invalid={!!errors.supplierId}
@@ -494,6 +509,40 @@ function AddQuotationForm({
             )}
           />
           <FieldError>{errors.supplierId?.message}</FieldError>
+        </Field>
+
+        <Field data-invalid={!!errors.supplierName}>
+          <FieldLabel htmlFor="quotation-supplier-name">
+            Or supplier name
+          </FieldLabel>
+          <Controller
+            control={control}
+            name="supplierName"
+            render={({ field }) => (
+              <Input
+                id="quotation-supplier-name"
+                ref={field.ref}
+                name={field.name}
+                value={field.value}
+                onChange={(event) => {
+                  field.onChange(event.target.value)
+                  // Typing a name replaces any directory supplier.
+                  if (event.target.value) {
+                    setValue("supplierId", "", { shouldDirty: true })
+                  }
+                }}
+                onBlur={field.onBlur}
+                autoComplete="off"
+                placeholder="e.g. Nairobi Timber Supplies"
+                aria-invalid={!!errors.supplierName}
+                className={selectTriggerClassName}
+              />
+            )}
+          />
+          <FieldDescription>
+            Use this when the supplier isn&apos;t in the directory yet.
+          </FieldDescription>
+          <FieldError>{errors.supplierName?.message}</FieldError>
         </Field>
 
         <Field data-invalid={!!errors.amount}>

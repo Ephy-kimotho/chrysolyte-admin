@@ -2,7 +2,6 @@ import { isValid, parseISO } from "date-fns"
 import { z } from "zod"
 
 import {
-  equipmentCategories,
   equipmentConditions,
   welfareCategories,
 } from "@/lib/types/stores"
@@ -33,7 +32,11 @@ export const createEquipmentSchema = z
   .object({
     assetNumber: z.string().trim().min(1, "Enter the asset number"),
     item: z.string().trim().min(1, "Enter the item"),
-    category: z.enum(equipmentCategories, "Choose a category"),
+    category: z
+      .string("Choose a category")
+      .trim()
+      .min(1, "Choose a category")
+      .max(100, "Keep the category under 100 characters"),
     qty: z
       .number("Enter the quantity")
       .int("Use a whole number")

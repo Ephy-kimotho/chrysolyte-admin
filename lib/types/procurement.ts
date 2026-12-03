@@ -161,6 +161,8 @@ export type QuotationResponse = {
   quotation_id: string
   request_id: string
   supplier_id: string | null
+  /** Set when the supplier wasn't in the directory. */
+  supplier_name: string | null
   amount: number
   lead_time_days: number | null
   valid_until: string | null
@@ -174,6 +176,8 @@ export type Quotation = {
   id: string
   requestId: string
   supplierId: string | null
+  /** Set when the supplier wasn't in the directory. */
+  supplierName: string | null
   amount: number
   leadTimeDays: number | null
   /** ISO date (yyyy-MM-dd). */
@@ -189,6 +193,7 @@ export type QuotationFormValues = z.infer<typeof quotationSchema>
 /** Body of `POST /projects/procurement/{request_id}/quotations`. */
 export type QuotationPayload = {
   supplier_id?: string | null
+  supplier_name?: string | null
   amount: number
   lead_time_days?: number | null
   valid_until?: string | null

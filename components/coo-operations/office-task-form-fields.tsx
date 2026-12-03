@@ -9,6 +9,7 @@ import {
 
 import { authInputClassName } from "@/components/auth/styles"
 import { DatePicker } from "@/components/date-picker"
+import { OtherSelect } from "@/components/other-select"
 import { ProjectCombobox } from "@/components/projects/project-combobox"
 import {
   Field,
@@ -17,13 +18,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import {
   officeTaskCategories,
@@ -96,29 +90,18 @@ export function OfficeTaskFormFields({
             control={control}
             name="category"
             render={({ field }) => (
-              <Select
+              <OtherSelect
+                id={`${idPrefix}-category`}
+                ref={field.ref}
                 name={field.name}
-                // "" shows the placeholder again after the form resets.
-                value={field.value ?? ""}
-                onValueChange={field.onChange}
-              >
-                <SelectTrigger
-                  id={`${idPrefix}-category`}
-                  ref={field.ref}
-                  onBlur={field.onBlur}
-                  aria-invalid={!!errors.category}
-                  className="h-11! w-full rounded-xl bg-background/60 px-3.5"
-                >
-                  <SelectValue placeholder="Choose a category" />
-                </SelectTrigger>
-                <SelectContent position="popper">
-                  {officeTaskCategories.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                options={officeTaskCategories}
+                placeholder="Choose a category"
+                customPlaceholder="e.g. Stakeholder liaison"
+                aria-invalid={!!errors.category}
+              />
             )}
           />
           <FieldError>{errors.category?.message}</FieldError>

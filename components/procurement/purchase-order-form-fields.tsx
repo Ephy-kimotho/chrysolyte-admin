@@ -320,7 +320,7 @@ export function PurchaseOrderFormFields({
                       quotation.supplierId
                         ? (supplierNames.get(quotation.supplierId) ??
                           "Supplier")
-                        : "No supplier"
+                        : (quotation.supplierName ?? "No supplier")
                     } · ${formatCurrency(quotation.amount)}`,
                     description: [
                       quotation.leadTimeDays === null

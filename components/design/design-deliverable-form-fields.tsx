@@ -9,6 +9,7 @@ import {
 
 import { authInputClassName } from "@/components/auth/styles"
 import { DatePicker } from "@/components/date-picker"
+import { OtherSelect } from "@/components/other-select"
 import { StaffCombobox } from "@/components/projects/staff-combobox"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -49,7 +50,7 @@ type DesignDeliverableFormFieldsProps = {
   variant: "create" | "update"
 }
 
-type SelectFieldName = "projectId" | "discipline" | "stage"
+type SelectFieldName = "projectId"
 
 /** The fields shared by the add and update deliverable forms. */
 export function DesignDeliverableFormFields({
@@ -101,9 +102,6 @@ export function DesignDeliverableFormFields({
     )
   }
 
-  const asOptions = (values: readonly string[]) =>
-    values.map((value) => ({ value, label: value }))
-
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
       <Field data-invalid={!!errors.projectId}>
@@ -127,17 +125,47 @@ export function DesignDeliverableFormFields({
 
       <Field data-invalid={!!errors.discipline}>
         <FieldLabel htmlFor={`${idPrefix}-discipline`}>Discipline</FieldLabel>
-        {renderSelect(
-          "discipline",
-          "Choose the discipline",
-          asOptions(instructionDisciplines)
-        )}
+        <Controller
+          control={control}
+          name="discipline"
+          render={({ field }) => (
+            <OtherSelect
+              id={`${idPrefix}-discipline`}
+              ref={field.ref}
+              name={field.name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              options={instructionDisciplines}
+              placeholder="Choose the discipline"
+              customPlaceholder="e.g. Landscape architecture"
+              aria-invalid={!!errors.discipline}
+            />
+          )}
+        />
         <FieldError>{errors.discipline?.message}</FieldError>
       </Field>
 
       <Field data-invalid={!!errors.stage}>
         <FieldLabel htmlFor={`${idPrefix}-stage`}>Stage</FieldLabel>
-        {renderSelect("stage", "Choose the stage", asOptions(designStages))}
+        <Controller
+          control={control}
+          name="stage"
+          render={({ field }) => (
+            <OtherSelect
+              id={`${idPrefix}-stage`}
+              ref={field.ref}
+              name={field.name}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              options={designStages}
+              placeholder="Choose the stage"
+              customPlaceholder="e.g. Handover"
+              aria-invalid={!!errors.stage}
+            />
+          )}
+        />
         <FieldError>{errors.stage?.message}</FieldError>
       </Field>
 

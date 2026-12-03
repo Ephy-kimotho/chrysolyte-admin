@@ -11,6 +11,7 @@ import {
 
 import { authInputClassName } from "@/components/auth/styles"
 import { DatePicker } from "@/components/date-picker"
+import { OtherSelect } from "@/components/other-select"
 import { ProjectCombobox } from "@/components/projects/project-combobox"
 import { StaffCombobox } from "@/components/projects/staff-combobox"
 import { Button } from "@/components/ui/button"
@@ -102,29 +103,18 @@ export function EquipmentFormFields({
           control={control}
           name="category"
           render={({ field }) => (
-            <Select
+            <OtherSelect
+              id={`${idPrefix}-category`}
+              ref={field.ref}
               name={field.name}
-              // "" shows the placeholder again after the form resets.
-              value={field.value ?? ""}
-              onValueChange={field.onChange}
-            >
-              <SelectTrigger
-                id={`${idPrefix}-category`}
-                ref={field.ref}
-                onBlur={field.onBlur}
-                aria-invalid={!!errors.category}
-                className={selectTriggerClassName}
-              >
-                <SelectValue placeholder="Choose a category" />
-              </SelectTrigger>
-              <SelectContent position="popper">
-                {equipmentCategories.map((category) => (
-                  <SelectItem key={category} value={category}>
-                    {category}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              options={equipmentCategories}
+              placeholder="Choose a category"
+              customPlaceholder="e.g. Survey equipment"
+              aria-invalid={!!errors.category}
+            />
           )}
         />
         <FieldError>{errors.category?.message}</FieldError>

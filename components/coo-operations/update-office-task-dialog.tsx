@@ -16,11 +16,9 @@ import {
 import { useUpdateOfficeTask } from "@/hooks/use-update-office-task"
 import { getErrorMessage } from "@/lib/api/errors"
 import { createOfficeTaskSchema } from "@/lib/schemas/coo-operations"
-import {
-  officeTaskCategories,
-  type CreateOfficeTaskFormValues,
-  type OfficeTask,
-  type OfficeTaskCategory,
+import type {
+  CreateOfficeTaskFormValues,
+  OfficeTask,
 } from "@/lib/types/coo-operations"
 
 type UpdateOfficeTaskDialogProps = {
@@ -71,13 +69,6 @@ export function UpdateOfficeTaskDialog({
   )
 }
 
-/** Undefined when the API sends a category the select doesn't offer. */
-function toKnownCategory(category: string) {
-  return officeTaskCategories.includes(category as OfficeTaskCategory)
-    ? (category as OfficeTaskCategory)
-    : undefined
-}
-
 function UpdateOfficeTaskForm({
   task,
   updateOfficeTask,
@@ -96,7 +87,7 @@ function UpdateOfficeTaskForm({
     resolver: zodResolver(createOfficeTaskSchema),
     defaultValues: {
       projectId: task.projectId,
-      category: toKnownCategory(task.category),
+      category: task.category,
       task: task.task,
       owner: task.owner,
       deadline: task.deadline,

@@ -1,6 +1,7 @@
 import { axiosInstance } from "@/lib/axios"
 import {
   clientApprovalStatuses,
+  completedDesignDeliverableStatus,
   designStages,
   newDesignDeliverableStatus,
   type DesignDeliverableFormValues,
@@ -23,6 +24,17 @@ function toKnown(known: readonly string[], value: string) {
   return known.find((item) => item.toLowerCase() === lower) ?? value
 }
 
+/** The API's run-together stage values, as the form spells them. */
+const stageLabels: Record<string, string> = {
+  DetailedDesign: "Detailed Design",
+  Tender: "Tender Package",
+  TenderPackage: "Tender Package",
+}
+
+function toDesignStage(value: string) {
+  return stageLabels[value] ?? toKnown(designStages, value)
+}
+
 function toDesignDeliverable(
   deliverable: DesignDeliverableResponse
 ): DesignDeliverable {
@@ -30,7 +42,7 @@ function toDesignDeliverable(
     id: deliverable.design_id,
     projectId: deliverable.project_id,
     discipline: toKnown(instructionDisciplines, deliverable.discipline),
-    stage: toKnown(designStages, deliverable.stage),
+    stage: toDesignStage(deliverable.stage),
     deliverable: deliverable.deliverable,
     leadId: deliverable.lead_id,
     reviewerId: deliverable.reviewer_id,
@@ -116,6 +128,24 @@ export async function updateDesignDeliverable(
     payload
   )
   return response.data
+}
+
+/**
+ * Closes a finished deliverable, or reopens one that was closed by mistake.
+ * Completing it also records 100% progress.
+ */
+export async function setDesignDeliverableStatus(
+  designId: string,
+  status: string
+) {
+  const payload: { status: string; progress?: number } = { status }
+  if (status === completedDesignDeliverableStatus) payload.progress = 100
+
+  const response = await axiosInstance.patch<DesignDeliverableResponse>(
+    deliverablePath(designId),
+    payload
+  )
+  return toDesignDeliverable(response.data)
 }
 
 export async function deleteDesignDeliverable(designId: string) {

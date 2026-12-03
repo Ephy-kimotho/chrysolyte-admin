@@ -18,6 +18,7 @@ const successStatuses = new Set([
   "Pass",
   "AsBuilt",
   "Closed",
+  "Completed",
   "Returned",
 ])
 
