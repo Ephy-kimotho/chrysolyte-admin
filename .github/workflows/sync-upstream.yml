@@ -2,8 +2,9 @@ name: Sync upstream
 
 on:
   schedule:
-    # Daily at 04:15 UTC (after the landing-page sync).
-    - cron: "15 4 * * *"
+    # Every 30 minutes. GitHub treats scheduled workflows as best-effort, so
+    # a shorter interval keeps upstream changes from waiting a whole day.
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
