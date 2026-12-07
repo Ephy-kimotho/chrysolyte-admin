@@ -1,5 +1,11 @@
 import { API_BASE, axiosInstance } from "@/lib/axios"
 import { pickAccessToken, setAccessToken } from "@/lib/auth-token"
+import {
+  clearSession,
+  parseSessionInfo,
+  setSession,
+  writeLastActivity,
+} from "@/lib/session"
 import type {
   AuthUser,
   LoginFormValues,
@@ -14,12 +20,20 @@ import axios from "axios"
  * `withCredentials` is still needed so the backend can set the refresh cookie.
  */
 
+/** Stores the session window and starts the idle clock for a fresh login. */
+function startSessionFrom(data: unknown) {
+  const session = parseSessionInfo(data)
+  setSession(session)
+  if (session) writeLastActivity(session.startedAt)
+}
+
 export async function login(values: LoginFormValues) {
   const response = await axios.post(`${API_BASE}/auth/login`, values, {
     withCredentials: true,
   })
   const token = pickAccessToken(response.data)
   setAccessToken(token)
+  startSessionFrom(response.data)
   return token
 }
 
@@ -42,6 +56,7 @@ export async function verifyLoginOtp(identifier: string, code: string) {
   )
   const token = pickAccessToken(response.data)
   setAccessToken(token)
+  startSessionFrom(response.data)
   return token
 }
 
@@ -59,7 +74,11 @@ export async function fetchMyPermissions() {
 }
 
 export async function logout() {
-  await axiosInstance.post("/auth/logout")
+  try {
+    await axiosInstance.post("/auth/logout")
+  } finally {
+    clearSession()
+  }
 }
 
 /** Emails a password reset link. The reply is the same whether or not the account exists. */

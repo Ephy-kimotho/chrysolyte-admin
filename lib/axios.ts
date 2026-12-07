@@ -9,6 +9,7 @@ import {
   pickAccessToken,
   setAccessToken,
 } from "@/lib/auth-token"
+import { parseSessionInfo, setSession } from "@/lib/session"
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE
 
@@ -68,6 +69,7 @@ export function refreshAccessToken(): Promise<string> {
       .then((response) => {
         const token = pickAccessToken(response.data)
         setAccessToken(token)
+        setSession(parseSessionInfo(response.data))
         return token
       })
       .catch((error) => {

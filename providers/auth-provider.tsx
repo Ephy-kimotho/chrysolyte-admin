@@ -12,6 +12,7 @@ import {
   type PropsWithChildren,
 } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { SessionTimeoutGuard } from "@/components/session-timeout"
 import { WorkspaceLoader } from "@/components/workspace-loader"
 import * as authApi from "@/lib/api/auth"
 import {
@@ -20,6 +21,14 @@ import {
   subscribeAccessToken,
 } from "@/lib/auth-token"
 import { onUnauthorized, refreshAccessToken } from "@/lib/axios"
+import {
+  clearSession,
+  getSession,
+  isIdleExpired,
+  isSessionExpired,
+  subscribeSession,
+  writeLastActivity,
+} from "@/lib/session"
 import {
   CHANGE_PASSWORD_ROUTE,
   PORTAL_ROUTE,
@@ -106,6 +115,7 @@ function shouldRedirectToLogin(pathname: string) {
 export const AuthContext = createContext<AuthContextValue | null>(null)
 
 const getServerToken = () => null
+const getServerSession = () => null
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const router = useRouter()
@@ -122,9 +132,15 @@ export function AuthProvider({ children }: PropsWithChildren) {
     getAccessToken,
     getServerToken
   )
+  const session = useSyncExternalStore(
+    subscribeSession,
+    getSession,
+    getServerSession
+  )
 
   const endSession = useCallback(() => {
     clearAccessToken()
+    clearSession()
     setUser(null)
     setPermissions([])
     setStatus("unauthenticated")
@@ -141,10 +157,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async function bootstrap() {
       try {
         await refreshAccessToken()
+        const activeSession = getSession()
+        // A reload must not restart the idle clock. The server already
+        // rejected an expired absolute session during the refresh.
+        if (
+          activeSession &&
+          (isSessionExpired(activeSession) || isIdleExpired(activeSession))
+        ) {
+          try {
+            await authApi.logout()
+          } catch {
+            // Clearing the local session below is enough.
+          }
+          throw new Error("Session expired")
+        }
+
         const [profile, access] = await Promise.all([
           authApi.fetchMe(),
           authApi.fetchMyPermissions(),
         ])
+        if (activeSession) writeLastActivity(activeSession.startedAt)
         setUser(profile)
         setPermissions(access.permissions)
         setStatus("authenticated")
@@ -172,6 +204,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   // Both sign-in methods store the token first, then load the profile.
   const startSession = useCallback(async () => {
+    const activeSession = getSession()
+    if (activeSession) writeLastActivity(activeSession.startedAt)
     const [profile, access] = await Promise.all([
       authApi.fetchMe(),
       authApi.fetchMyPermissions(),
@@ -216,6 +250,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [endSession])
 
+  // The idle or absolute deadline was reached: clear the server cookie too,
+  // then leave the user on the login screen.
+  const expireSession = useCallback(() => {
+    endSession()
+    if (shouldRedirectToLogin(window.location.pathname)) {
+      router.replace(LOGIN_ROUTE)
+    }
+    // Clear the server cookie in the background; the local session is
+    // already gone even if this request fails.
+    void authApi.logout().catch(() => {})
+  }, [endSession, router])
+
   // A signed-in user on a page their account can't open, e.g. a client on
   // /dashboard. They're sent home, and the page never renders meanwhile.
   const isOffLimits =
@@ -251,6 +297,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider value={value}>
       {status === "loading" || isOffLimits ? <WorkspaceLoader /> : children}
+      {status === "authenticated" && session && (
+        <SessionTimeoutGuard
+          key={session.startedAt}
+          session={session}
+          onExpire={expireSession}
+        />
+      )}
     </AuthContext.Provider>
   )
 }
